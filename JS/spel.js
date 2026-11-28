@@ -2950,9 +2950,6 @@ function keyPressed(event) {
     return
   }
 
-  if (key == 'q' && MODE == 2) {
-    SetMode(1)
-  }
   if (key == 'Enter' && bombConnected && MODE == 1) {
     SetMode(2)
   }
