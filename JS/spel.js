@@ -1422,15 +1422,16 @@ class TextButton {
         this.spriteIndex = 0
       }
 
-      if (!leftPressed && this.mouseWasHeld) {
-        if (this.pressedInside && this.hovering) {
-          this.action()
-        }
+      const clicked = !leftPressed && this.mouseWasHeld && this.pressedInside && this.hovering
 
+      if (!leftPressed) {
         this.pressedInside = false
       }
-
       this.mouseWasHeld = leftPressed
+
+      if (clicked) {
+        this.action()
+      }
     } else {
       this.spriteIndex = 3
     }
@@ -1462,7 +1463,7 @@ class NextLevelButton extends TextButton {
 
   update() {
     this.clickable = levels[level.currentLevel+1]
-    this.hidden = !LEVELCOMPLETE
+    this.hidden = !LEVELCOMPLETE || LEVELEDITOR
 
     super.update()
   }
@@ -1675,9 +1676,7 @@ class LevelEditorButton extends TextButton {
   }
 
   action() {
-    LEVELEDITOR = true
-    loadLevel(0)
-    SetMode(3)
+    openEditor()
   }
 }
 
@@ -2029,6 +2028,7 @@ function setup() {
     }
   }
 
+  setupEditor()
 }
 
 let fps = 0
@@ -2039,6 +2039,8 @@ function draw() {
     menu()
   } else if (MODE == "LEVELSELECT") {
     levelSelect()
+  } else if (MODE == 3 || MODE == 4) {
+    editorLoop()
   } else {
     gameLoop()
   }
@@ -2119,13 +2121,13 @@ function drawAll() {
     obj.updateBeam()
   }
 
-  if ((MODE == 4 || MODE == 3) && keyIsDown(32)) {
+  if ((MODE == 4 || MODE == 3) && keyIsDown(32) && !activeField) {
     let layer
     if (MODE == 4) {
       layer = currentLayer
     }
     else {
-      layer = currentObject.layer
+      layer = currentObject ? currentObject.layer : previewLayer
     }
     for (const objectArray of allObjectArrays) {
       for (const obj of objectArray) {
@@ -2192,13 +2194,6 @@ function gameLoop() {
       playerLoop()
       drawAll()
     }
-    if (MODE == 3) {
-      buildLoop()
-    }
-    if (MODE == 4) {
-      deleteLoop()
-      drawAll()
-    }
   pop()
 
   drawHoveredObjectHighlight()
@@ -2242,57 +2237,8 @@ function gameLoop() {
     text("Moves Before Elec. Moves", String(gameState.movesBeforeInterval).length * 30*gridScale + 20*gridScale, gridHeight*gridSize + 125*gridScale);
   }
 
-  if (MODE == 3) {
-    fill(100,150,255)
-    textSize(75*gridScale)
-    text("Build", 10, gridHeight*gridSize + 75*gridScale);
-    textSize(40*gridScale)
-    text(selectedObject.name, 13*gridScale, gridHeight*gridSize + 125*gridScale);
-    textSize(20*gridScale)
-    if (currentObject) {
-      text("layer = " + currentObject.layer, 15*gridScale, gridHeight*gridSize + 150*gridScale);
-      if (currentObject.orientation) {
-        text("orientation = " + currentObject.orientation + ' [R]', 150*gridScale, gridHeight*gridSize + 150*gridScale);
-      }
-      if (currentObject.id !== undefined) {
-        let xOffset = 150
-        if (currentObject.orientation) {
-          xOffset += 300
-        }
-        text("id = " + currentObject.id + ' [UP/DOWN]', xOffset*gridScale, gridHeight*gridSize + 150*gridScale);
-      }
-      if (currentObject.normallyActive !== undefined) {
-        let xOffset = 150
-        if (currentObject.orientation) {
-          xOffset += 300
-        }
-        if (currentObject.id !== undefined) {
-          xOffset += 225
-        }
-        text("normallyActive = " + currentObject.normallyActive + ' [N]', xOffset*gridScale, gridHeight*gridSize + 150*gridScale);
-      }
-    }
-  }
-
-  if (MODE == 4) {
-    fill(255,100,125)
-    textSize(75*gridScale)
-    text("Delete", 10*gridScale, gridHeight*gridSize + 75*gridScale);
-    textSize(40*gridScale)
-    text("Layer " + currentLayer + ' [UP/DOWN]', 15*gridScale, gridHeight*gridSize + 125*gridScale);
-  }
-
   translate(0,-(heightOffset-5*gridScale))
-  push()
-    fill(255,255,255)
-    textSize(50*gridScale)
-    textStyle(BOLD)
-    if (level.currentLevel == 0) {
-      text(level.name,10*gridScale,55*gridScale)
-    } else {
-      text(level.currentLevel + " - " + level.name,10*gridScale,55*gridScale)
-    }
-  pop()
+  drawLevelTitle(gridScale)
 
   if (LEVELCOMPLETE) {
     push()
@@ -2341,6 +2287,19 @@ function gameLoop() {
     text("FPS: " + fps,width-100*gridScale,height-10*gridScale)
   pop()
 
+}
+
+function drawLevelTitle(scale = gridSize/40*1.25) {
+  push()
+    fill(255,255,255)
+    textSize(50*scale)
+    textStyle(BOLD)
+    if (level.currentLevel == 0) {
+      text(level.name,10*scale,55*scale)
+    } else {
+      text(level.currentLevel + " - " + level.name,10*scale,55*scale)
+    }
+  pop()
 }
 
 function playerLoop() {
@@ -2453,6 +2412,8 @@ function buildLoop() {
       currentObject.height = gridSize
     }
   }
+
+  previewLayer = currentObject.layer
 
   if (!validPosition(currentObject)) {
     return drawAll()
@@ -2593,66 +2554,69 @@ function printLevel() {
   print(levelArray)
 }
 
+function getLevelClasses() {
+  return Object.fromEntries(objects.map(objectClass => [objectClass.name, objectClass]))
+}
+
+// replaces everything on the grid and the level settings with the given level data
+function applyLevelData(data) {
+  for (let objectArray of objectArrays) {
+    objectArray.splice(0,objectArray.length)
+  }
+  fuses.splice(0,fuses.length)
+  lasers.splice(0,lasers.length)
+  fuse = undefined
+  currentObject = null
+
+  level.name = "Untitled"
+  level.wireLimit = 99
+  level.wireInterval = 2
+  level.activeIds = []
+
+  const classes = getLevelClasses()
+
+  // works for arrays and for the objects that loadJSON() returns
+  for (const entry of Object.values(data)) {
+    if (entry.limit) {
+      level.wireLimit = entry.limit
+    }
+    if (entry.interval) {
+      level.wireInterval = entry.interval
+    }
+    if (entry.name) {
+      level.name = entry.name
+    }
+    if (entry.activeIds) {
+      level.activeIds = [...entry.activeIds]
+    }
+    if (!entry.class || entry.gridX == null || entry.gridY == null) {
+      continue
+    }
+
+    const object = new classes[entry.class](entry.gridX*gridSize,entry.gridY*gridSize)
+    // compare with null: 0 and false are real values
+    for (const property of ['orientation', 'id', 'normallyActive']) {
+      if (entry[property] != null) {
+        object[property] = entry[property]
+      }
+    }
+
+    object.getArray().push(object)
+  }
+
+  gameState.activeIds = [...level.activeIds]
+}
+
 function loadLevel(lvl) {
 
-  json = levels[lvl]
+  const json = levels[lvl]
   if (!json) {
     return console.warn("failed to load level " + lvl + " :(")
   }
 
   level.currentLevel = lvl
+  applyLevelData(json)
 
-  for (let objectArray of objectArrays) {
-    objectArray.splice(0,objectArray.length)
-  }
-
-  level.name = "Untitled"
-  level.wireLimit = 99
-  level.wireInterval = 2
-  for (var a=0;a < Object.keys(json).length; a++) {
-    let data = json[a];
-    let constructor = data.class
-    if (data.limit) {
-      level.wireLimit = data.limit
-    }
-    if (data.interval) {
-      level.wireInterval = data.interval
-    }
-    if (data.name) {
-      level.name = data.name
-    }
-    if (!constructor || data.gridX == null || data.gridY == null) {
-      continue
-    }
-
-    const classes = {
-      'Tile': Tile,
-      'Hazard': Hazard,
-      'Obstruction': Obstruction,
-      'Bomb': Bomb,
-      'FuseAttachment': FuseAttachment,
-      'Door': Door,
-      'Exit': Exit,
-      'Button': Button,
-      'Switch': Switch,
-      'LaserCannon': LaserCannon,
-      'Sensor': Sensor
-    };
-
-    object = new classes[constructor](data.gridX*gridSize,data.gridY*gridSize);
-    if (data.orientation) {
-      object.orientation = data.orientation
-    }
-    if (data.id) {
-      object.id = data.id
-    }
-    if (data.normallyActive) {
-      object.normallyActive = data.normallyActive
-    }
-
-    object.getArray().push(object)
-  }
-  
   timer.reset()
   timer.resume()
   SetMode(1)
@@ -2790,6 +2754,11 @@ function explode() {
 }
 
 function SetMode(mode) {
+  activeField = null
+  if (LEVELEDITOR && (mode === 0 || mode === "LEVELSELECT")) {
+    closeEditor()
+  }
+
   shakeIntensity = 0
   flashbangs.splice(0,flashbangs.length)
   countdowns.splice(0,countdowns.length)
@@ -2921,10 +2890,43 @@ function undo() {
   GAMEOVER = false
 }
 
+function editorKeyPressed() {
+  if (key == 'v') return setEditorTool(3)
+  if (key == 'b') return setEditorTool(4)
+  if (key == 'q') return startPlaytest()
+  if (key == 'Delete') return newLevel()
+  if (key == 'Tab') return printLevel()
+
+  const up = key == 'w' || keyCode == '38'
+  const down = key == 's' || keyCode == '40'
+
+  if (MODE == 4) {
+    if (up && currentLayer < maxLayer-1) currentLayer++
+    if (down && currentLayer > 0) currentLayer--
+    return
+  }
+
+  if (key == 'd' || keyCode == '39') cycleSelectedObject(1)
+  if (key == 'a' || keyCode == '37') cycleSelectedObject(-1)
+
+  if (!currentObject) return
+
+  if (currentObject.id !== undefined) {
+    if (up && buildId < 5) buildId++
+    if (down && buildId > 0) buildId--
+  }
+  if (key == 'r' && currentObject.orientation) {
+    buildOrientation = changeOrientation(buildOrientation)
+  }
+  if (key == 'n' && currentObject.normallyActive !== undefined) {
+    buildNormallyActive = !buildNormallyActive
+  }
+}
+
 function keyPressed(event) {
 
   // note to self: deze zorgen ervoor dat de website niet scrollt
-  if (key === ' ' || keyCode == '37' || keyCode == '38' || keyCode == '39' || keyCode == '40') {
+  if (key === ' ' || key === 'Tab' || key === 'Backspace' || keyCode == '37' || keyCode == '38' || keyCode == '39' || keyCode == '40') {
     event.preventDefault();
   }
   //
@@ -2932,73 +2934,30 @@ function keyPressed(event) {
     return
   }
 
-  if ((key == 'd' || keyCode == "39") && MODE == 3) {
-    selectedObject = objects[objects.indexOf(selectedObject)+1]
-    if (!selectedObject) {
-      selectedObject = objects[0]
-    }
-  }
-  if ((key == 'a' || keyCode == "37") && MODE == 3) {
-    selectedObject = objects[objects.indexOf(selectedObject)-1]
-    if (!selectedObject) {
-      selectedObject = objects[objects.length-1]
-    }
-  }
-  if (key == 'Tab') {
-    printLevel()
-  }
-  if (key == 'Delete' && (MODE == 3 || MODE == 4)) {
-    loadLevel(0)
-    SetMode(3)
+  // typing in a text box: don't use the key for anything else
+  if (activeField) {
+    activeField.type(key)
+    return
   }
 
-  if (key == 'q' && MODE !== 1 && MODE !== 'LEVELSELECT' && MODE !== 0) {
+  if (MODE == 3 || MODE == 4) {
+    editorKeyPressed()
+    return
+  }
+
+  if (playtesting && (key == 'v' || key == 'b')) {
+    stopPlaytest(key == 'v' ? 3 : 4)
+    return
+  }
+
+  if (key == 'q' && MODE == 2) {
     SetMode(1)
   }
-  if (key == 'Enter' && bombConnected && MODE !== 2) {
+  if (key == 'Enter' && bombConnected && MODE == 1) {
     SetMode(2)
   }
-  if (key == 'v') {
-    if (MODE !==3 && MODE !== 'LEVELSELECT' && MODE !== 0) {
-      SetMode(3)
-    }
-  }
-  if (key == 'b' && MODE !== 4 && MODE !== 'LEVELSELECT' && MODE !== 0) {
-    SetMode(4)
-  }
-
-  if (key == 'w' || keyCode == '38') {
-    if (MODE == 4 && currentLayer < maxLayer) {
-      currentLayer += 1
-    }
-    if (MODE == 3 && currentObject.id !== undefined && buildId < 5) {
-      buildId += 1
-    }
-  }
-  if (key == 's' || keyCode == '40') {
-    if (MODE == 4 && currentLayer > 0) {
-      currentLayer -= 1
-    }
-    if (MODE == 3 && currentObject.id !== undefined && buildId > 0) {
-      buildId -= 1
-    }
-  }
-  if (key == 'r') {
-    if (MODE == 3 && currentObject.orientation) {
-      buildOrientation = changeOrientation(buildOrientation)
-    }
-    if (MODE == 2) {
-      SetMode(1)
-    }
-  }
-  if (key == 'n') {
-    if (MODE == 3 && currentObject.normallyActive !== undefined) {
-      if (buildNormallyActive) {
-        buildNormallyActive = false
-      } else {
-        buildNormallyActive = true
-      }
-    }
+  if (key == 'r' && MODE == 2) {
+    SetMode(1)
   }
 
   if (key == 'z' && MODE == 2) {
@@ -3040,3 +2999,386 @@ function keyPressed(event) {
 
 }
 
+// ============================================================
+//  LEVEL EDITOR
+// ============================================================
+
+let editorSave = null      // the level you are working on
+let playtesting = false
+let activeField = null     // the text box you are typing in
+let editorMessage = ""
+let previewLayer = 2
+let confirmNewUntil = 0
+
+class EditorButton extends TextButton {
+  constructor(x,y,w,h,label,onClick) {
+    super(x+w/2,y+h/2,w,h)
+    this.label = label
+    this.onClick = onClick
+  }
+
+  isVisible() {
+    return MODE == 3 || MODE == 4
+  }
+
+  update() {
+    this.hidden = !this.isVisible()
+    super.update()
+  }
+
+  teken() {
+    if (this.hidden) return
+
+    push()
+      stroke(110,100,135)
+      strokeWeight(2)
+      if (this.spriteIndex == 0) {
+        fill(57,52,72)
+      } else {
+        fill(85,76,108)
+      }
+      rect(this.x,this.y,this.width,this.height)
+      noStroke()
+      fill(255)
+      textAlign(CENTER,CENTER)
+      textStyle(BOLD)
+      textSize(14)
+      text(this.label,this.x+this.width/2,this.y+this.height/2)
+    pop()
+  }
+
+  action() {
+    this.onClick()
+  }
+}
+
+class TextField extends EditorButton {
+  // getValue returns the current setting
+  // setValue saves the typed text and returns false if it is not valid
+  constructor(x,y,w,title,maxLength,allowed,getValue,setValue) {
+    super(x,y,w,30,"",null)
+    this.title = title
+    this.maxLength = maxLength
+    this.allowed = allowed
+    this.getValue = getValue
+    this.setValue = setValue
+    this.typed = ""
+    this.oldValue = ""
+    this.valid = true
+  }
+
+  action() {
+    activeField = this
+    this.typed = String(this.getValue())
+    this.oldValue = this.typed
+    this.valid = true
+  }
+
+  // stop typing, and go back to the old value if the new one is not valid
+  finish() {
+    if (!this.valid) {
+      this.setValue(this.oldValue)
+    }
+    activeField = null
+  }
+
+  type(pressedKey) {
+    if (pressedKey == "Enter" || pressedKey == "Escape") {
+      this.finish()
+      return
+    }
+
+    if (pressedKey == "Backspace") {
+      this.typed = this.typed.slice(0,-1)
+    } else if (pressedKey.length == 1 && this.allowed.test(pressedKey) && this.typed.length < this.maxLength) {
+      this.typed += pressedKey
+    } else {
+      return
+    }
+
+    this.valid = this.setValue(this.typed)
+  }
+
+  teken() {
+    if (this.hidden) return
+
+    const active = activeField == this
+    let value = String(this.getValue())
+    if (active) {
+      value = this.typed
+      if (frameCount % 60 < 30) {
+        value += "_"
+      }
+    }
+
+    push()
+      strokeWeight(2)
+      if (active && !this.valid) {
+        stroke(255,75,100)
+      } else if (active) {
+        stroke(150,185,255)
+      } else {
+        stroke(110,100,135)
+      }
+      fill(5,10,15)
+      rect(this.x,this.y,this.width,this.height)
+      noStroke()
+      textAlign(LEFT,CENTER)
+      textStyle(BOLD)
+      textSize(14)
+      fill(160,150,185)
+      text(this.title,this.x+8,this.y+this.height/2)
+      const titleWidth = textWidth(this.title + " ")
+      fill(255)
+      text(value,this.x+8+titleWidth,this.y+this.height/2)
+    pop()
+  }
+}
+
+class PlaytestBackButton extends EditorButton {
+  isVisible() {
+    return playtesting
+  }
+}
+
+function setupEditor() {
+  const top = heightOffset + gridHeight*gridSize
+  const row1 = top + 10
+  const row2 = top + 50
+
+  textButtons.push(
+    // row 1: tools
+    new EditorButton(10,row1,100,30,"Build [V]",() => setEditorTool(3)),
+    new EditorButton(118,row1,110,30,"Delete [B]",() => setEditorTool(4)),
+    new EditorButton(250,row1,30,30,"<",() => { cycleSelectedObject(-1); setEditorTool(3) }),
+    new EditorButton(440,row1,30,30,">",() => { cycleSelectedObject(1); setEditorTool(3) }),
+    new EditorButton(width-340,row1,90,30,"New",newLevel),
+    new EditorButton(width-242,row1,90,30,"Export",exportLevel),
+    new EditorButton(width-144,row1,134,30,"Playtest [Q]",startPlaytest),
+
+    // row 2: level settings
+    new TextField(10,row2,350,"Name:",28,/./,
+      () => level.name,
+      typed => {
+        level.name = typed || "Untitled"
+        return true
+      }),
+    new TextField(370,row2,170,"Wire limit:",3,/[0-9]/,
+      () => level.wireLimit,
+      typed => {
+        if (Number(typed) < 1) return false
+        level.wireLimit = Number(typed)
+        return true
+      }),
+    new TextField(550,row2,170,"Interval:",3,/[0-9]/,
+      () => level.wireInterval,
+      typed => {
+        if (Number(typed) < 1) return false
+        level.wireInterval = Number(typed)
+        return true
+      }),
+    new TextField(730,row2,340,"Active IDs:",20,/[0-9, ]/,
+      () => level.activeIds.join(", "),
+      typed => {
+        const ids = typed.split(/[, ]+/).filter(part => part !== "").map(Number)
+        if (ids.some(id => id > 5)) return false
+        level.activeIds = ids
+        gameState.activeIds = [...ids]
+        return true
+      }),
+
+    new PlaytestBackButton(width-390,24,170,32,"Back to editor [V]",() => stopPlaytest(3))
+  )
+
+  // load a level by dragging a .json file onto the canvas
+  canvas.drop(importLevel)
+}
+
+function editorLoop() {
+  if (mouseIsPressed && activeField) {
+    activeField.hoverCheck()
+    if (!activeField.hovering) {
+      activeField.finish()
+    }
+  }
+
+  background(5,10,15)
+  push()
+    fill(28,23,30)
+    rect(widthOffset,heightOffset,gridWith*gridSize,gridHeight*gridSize)
+  pop()
+
+  push()
+    translate(widthOffset,heightOffset)
+    if (MODE == 3) {
+      buildLoop()
+    } else {
+      deleteLoop()
+      drawAll()
+    }
+  pop()
+
+  drawHoveredObjectHighlight()
+  drawLevelTitle()
+  drawEditorText()
+}
+
+function drawEditorText() {
+  const top = heightOffset + gridHeight*gridSize
+  let info = ""
+
+  if (MODE == 4) {
+    info = "Delete mode: layer " + currentLayer + " [UP/DOWN]"
+  } else if (currentObject) {
+    info = "Build mode: [A/D] object  layer " + currentObject.layer
+    if (currentObject.orientation) {
+      info += "  " + currentObject.orientation + " [R]"
+    }
+    if (currentObject.id !== undefined) {
+      info += "  id " + currentObject.id + " [UP/DOWN]"
+    }
+    if (currentObject.normallyActive !== undefined) {
+      info += "  normallyActive " + currentObject.normallyActive + " [N]"
+    }
+  }
+
+  push()
+    textStyle(BOLD)
+    textSize(16)
+    textAlign(CENTER,CENTER)
+    fill(255)
+    if (selectedObject) {
+      text(selectedObject.name,360,top+25)
+    }
+    textSize(14)
+    textAlign(LEFT,CENTER)
+    fill(100,150,255)
+    text(info,10,top+105)
+    fill(155,230,155)
+    text(editorMessage || "Load a level: drag a .json file onto the game.",10,top+133)
+  pop()
+}
+
+function openEditor() {
+  LEVELEDITOR = true
+  playtesting = false
+  editorMessage = ""
+  level.currentLevel = 0
+  applyLevelData(editorSave || levels[0])
+  SetMode(3)
+}
+
+function closeEditor() {
+  // during a playtest, editorSave already holds the unchanged level
+  if (!playtesting) {
+    editorSave = serializeLevel()
+  }
+  playtesting = false
+  activeField = null
+  LEVELEDITOR = false
+}
+
+function setEditorTool(mode) {
+  confirmNewUntil = 0
+  SetMode(mode)
+}
+
+function startPlaytest() {
+  if (fuseAttachments.length == 0 || bombs.length == 0) {
+    editorMessage = "Place a FuseAttachment and a Bomb before playtesting."
+    return
+  }
+
+  editorMessage = ""
+  activeField = null
+  editorSave = serializeLevel()
+  playtesting = true
+  applyLevelData(editorSave) // play a copy of the level
+  timer.reset()
+  SetMode(1)
+}
+
+function stopPlaytest(mode) {
+  playtesting = false
+  applyLevelData(editorSave)
+  SetMode(mode)
+}
+
+function cycleSelectedObject(step) {
+  const index = objects.indexOf(selectedObject)
+  selectedObject = objects[(index + step + objects.length) % objects.length]
+}
+
+function newLevel() {
+  // click (or press Delete) twice, so you don't lose your level by accident
+  if (millis() > confirmNewUntil) {
+    confirmNewUntil = millis() + 3000
+    editorMessage = "Click New again to clear the level."
+    return
+  }
+
+  confirmNewUntil = 0
+  applyLevelData(levels[0])
+  level.name = "Untitled"
+  level.wireLimit = 99
+  level.wireInterval = 2
+  level.activeIds = []
+  gameState.activeIds = []
+  editorMessage = "New level created."
+}
+
+// same format as the files in JS/spelAssets/levels
+function serializeLevel() {
+  const data = [{
+    name: level.name,
+    limit: level.wireLimit,
+    interval: level.wireInterval,
+    activeIds: [...level.activeIds],
+  }]
+
+  for (let objectArray of objectArrays) {
+    for (let object of objectArray) {
+      data.push({
+        class: object.constructor.name,
+        gridX: object.x/gridSize,
+        gridY: object.y/gridSize,
+        orientation: object.orientation,
+        id: object.id,
+        normallyActive: object.normallyActive,
+      })
+    }
+  }
+
+  return data
+}
+
+function exportLevel() {
+  saveJSON(serializeLevel(), level.name + ".json")
+  editorMessage = "Level exported."
+}
+
+function importLevel(file) {
+  if (MODE !== 3 && MODE !== 4) return
+
+  // keep a backup in case the file turns out to be broken
+  const backup = serializeLevel()
+
+  try {
+    let data = file.data
+    if (typeof data == "string") {
+      if (data.startsWith("data:")) {
+        data = atob(data.split(",")[1])
+      }
+      data = JSON.parse(data)
+    }
+    if (!Object.values(data).some(entry => entry.class)) {
+      throw new Error("no level objects")
+    }
+    activeField = null
+    applyLevelData(data)
+    editorMessage = "Loaded " + file.name
+  } catch (error) {
+    applyLevelData(backup)
+    editorMessage = "Could not load " + file.name + ": not a valid level file."
+  }
+}
