@@ -1652,7 +1652,7 @@ class QuestionMarkButton extends TextButton {
   }
 
   action() {
-    loadLevel(0)
+    openEditor(levels[0])
   }
 }
 
@@ -1677,56 +1677,6 @@ class LevelEditorButton extends TextButton {
 
   action() {
     openEditor()
-  }
-}
-
-class Timer {
-  constructor() {
-    this.elapsedTime = 0
-    this.startedAt = null
-    this.displayTime = 0
-  }
-
-  get running() {
-    return this.startedAt !== null
-  }
-
-  resume() {
-    if (!this.running) {
-      this.startedAt = millis()
-    }
-  }
-
-  pause() {
-    if (this.running) {
-      this.elapsedTime += millis() - this.startedAt
-      this.startedAt = null
-    }
-  }
-
-  reset() {
-    this.elapsedTime = 0
-    this.startedAt = millis()
-  }
-
-  update() {
-    let elapsed = this.elapsedTime
-
-    if (this.running) {
-      elapsed += millis() - this.startedAt
-    }
-
-    this.displayTime = floor(elapsed/10)/100
-  }
-
-  teken() {
-    this.update()
-    push()
-    fill(255)
-    textSize(24)
-    textAlign(LEFT, TOP)
-    text(this.displayTime, 10, 2)
-    pop()
   }
 }
 
@@ -2000,15 +1950,14 @@ function setup() {
 
   plr = new Plr(0,0)
   entrance = new Entrance()
-  timer = new Timer()
   nextLevelButton = new NextLevelButton(width/2,height/2+80*gridScale)
   startButton = new StartButton(width-gridSize*8,height-gridSize*2.5)
-  menuStartButton = new MenuStartButton(width/2-gridSize*4*1.5,height/2+gridSize*2)
-  levelSelectButton = new LevelSelectButton(width/2+gridSize*4*1.5,height/2+gridSize*2)
+  menuStartButton = new MenuStartButton(width/2-gridSize*4*1.5,height/2+gridSize)
+  levelSelectButton = new LevelSelectButton(width/2+gridSize*4*1.5,height/2+gridSize)
+  levelEditorButton = new LevelEditorButton(width/2,height/2+gridSize*5)
   menuButton = new MenuButton(width-gridSize*3.5,gridSize*1.25)
   backButton = new BackButton(gridSize*3.5,gridSize*1.25)
   questionMarkButton = new QuestionMarkButton(width-gridSize*0.75,height-gridSize*0.75)
-  levelEditorButton = new LevelEditorButton(width/2,height/2+gridSize*6)
   textButtons.push(nextLevelButton, startButton, menuStartButton, levelSelectButton, menuButton, backButton, questionMarkButton, levelEditorButton)
   let xAmount = 4
   let yAmount = 3
@@ -2040,7 +1989,7 @@ function draw() {
     levelSelect()
   } else if (MODE == 3 || MODE == 4) {
     editorLoop()
-  } else {
+  } else if (MODE == 1 || MODE == 2) {
     gameLoop()
   }
 
@@ -2280,11 +2229,13 @@ function gameLoop() {
     }
   }
 
-  push()
-    fill(255,255,255)
-    textSize(20*gridScale)
-    text("FPS: " + fps,width-100*gridScale,height-10*gridScale)
-  pop()
+  if (debug) {
+    push()
+      fill(255,255,255)
+      textSize(20*gridScale)
+      text("FPS: " + fps,width-100*gridScale,height-10*gridScale)
+    pop()
+  }
 
 }
 
@@ -2329,17 +2280,9 @@ function tekenLoop() {
   plr.hidden = true
   plr.anchored = true
 
-  if (fuses.length > 0 && bombs.length > 0 && fuses[fuses.length-1].x == bombs[0].x && fuses[fuses.length-1].y == bombs[0].y) {
-    bombConnected = true
-  } else {
-    bombConnected = false
-  }
-
   const cellX = snapToGrid(mouseX-widthOffset)
   const cellY = snapToGrid(mouseY-heightOffset)
   const leftPressed = mouseIsPressed === true && mouseButton === LEFT
-
-  resetFuseSelection(leftPressed)
 
   if (outOfBounds(cellX,cellY)) {
     return drawAll()
@@ -2354,6 +2297,8 @@ function tekenLoop() {
 
   fuse = updateFusePlacement(fuse,cellX,cellY,leftPressed)
 
+  bombConnected = fuses.length > 0 && bombs.length > 0 && fuses[fuses.length-1].x == bombs[0].x && fuses[fuses.length-1].y == bombs[0].y
+
   drawAll()
 
   if (mouseIsPressed === true && mouseButton === LEFT) { 
@@ -2367,12 +2312,6 @@ function tekenLoop() {
   else if (fuses.length == 0 && fuseAttachments[0] && fuseAttachments[0].x == cellX && fuseAttachments[0].y == cellY) {
     fill(255,255,255,0.25)
     ellipse(cellX+gridSize/2,cellY+gridSize/2,gridSize)
-  }
-
-  if (fuses.length > 0 && bombs.length > 0 && fuses[fuses.length-1].x == bombs[0].x && fuses[fuses.length-1].y == bombs[0].y) {
-    bombConnected = true
-  } else {
-    bombConnected = false
   }
 }
 
@@ -2563,8 +2502,6 @@ function loadLevel(lvl) {
   level.currentLevel = lvl
   applyLevelData(json)
 
-  timer.reset()
-  timer.resume()
   SetMode(1)
 }
 
@@ -2732,9 +2669,6 @@ function SetMode(mode) {
   }
 
 
-  if (mode == 1) {
-    timer.resume()
-  }
   if (mode == 2) {
     let elecOrb = new ElecOrb(fuseAttachments[0].x,fuseAttachments[0].y)
     elecOrbs.push(elecOrb)
@@ -2745,13 +2679,6 @@ function SetMode(mode) {
     gameStates.splice(0,gameStates.length)
     saveGameState()
   }
-  if (mode == 3) {
-    timer.pause()
-  }
-  if (mode == 4) {
-    timer.pause()
-  }
-
   MODE = mode
 
   draw()
@@ -2842,7 +2769,6 @@ function keyPressed(event) {
   if (key === ' ' || key === 'Tab' || key === 'Backspace' || keyCode == '37' || keyCode == '38' || keyCode == '39' || keyCode == '40') {
     event.preventDefault();
   }
-  //
   if (!plr) {
     return
   }
@@ -2870,10 +2796,10 @@ function keyPressed(event) {
   }
 
   if (key == 'v' && debug) {
-    SetMode(3)
+    openEditor(serializeLevel(),3)
   }
   if (key == 'b' && debug) {
-    SetMode(4)
+    openEditor(serializeLevel(),4)
   }
 
   if (key == 'z' && MODE == 2) {
@@ -2916,7 +2842,7 @@ function keyPressed(event) {
 }
 
 // ============================================================
-//  LEVEL EDITOR -- Generated by Claude
+//  LEVEL EDITOR -- Gegenereerd door Claude en nog verder aangepast door mij
 //  "Create a fletched out level editor for players to load in, edit and save their levels."
 // ============================================================
 
@@ -2970,8 +2896,6 @@ class EditorButton extends TextButton {
 }
 
 class TextField extends EditorButton {
-  // getValue returns the current setting
-  // setValue saves the typed text and returns false if it is not valid
   constructor(x,y,w,title,maxLength,allowed,getValue,setValue) {
     super(x,y,w,30,"",null)
     this.title = title
@@ -2991,7 +2915,6 @@ class TextField extends EditorButton {
     this.valid = true
   }
 
-  // stop typing, and go back to the old value if the new one is not valid
   finish() {
     if (!this.valid) {
       this.setValue(this.oldValue)
@@ -3143,7 +3066,6 @@ function setupEditor() {
   const row2 = top + 50
 
   textButtons.push(
-    // row 1: tools
     new EditorButton(10,row1,100,30,"Build [V]",() => setEditorTool(3)),
     new EditorButton(118,row1,110,30,"Delete [B]",() => setEditorTool(4)),
     new EditorButton(250,row1,30,30,"<",() => { cycleSelectedObject(-1); setEditorTool(3) }),
@@ -3152,7 +3074,6 @@ function setupEditor() {
     new EditorButton(width-242,row1,90,30,"Export",exportLevel),
     new EditorButton(width-144,row1,134,30,"Playtest [Q]",startPlaytest),
 
-    // row 2: level settings
     new TextField(10,row2,350,"Name:",28,/./,
       () => level.name,
       typed => {
@@ -3177,7 +3098,6 @@ function setupEditor() {
     new PlaytestBackButton(width-390,24,170,32,"Back to editor [V]",() => stopPlaytest(3))
   )
 
-  // load a level by dragging a .json file onto the canvas
   canvas.drop(importLevel)
 }
 
@@ -3250,17 +3170,21 @@ function drawEditorText() {
   pop()
 }
 
-function openEditor() {
+function openEditor(levelData, mode = 3) {
   LEVELEDITOR = true
   playtesting = false
   editorMessage = ""
   level.currentLevel = 0
+
+  if (levelData) {
+    editorSave = levelData
+  }
+
   applyLevelData(editorSave || levels[0])
-  SetMode(3)
+  SetMode(mode)
 }
 
 function closeEditor() {
-  // during a playtest, editorSave already holds the unchanged level
   if (!playtesting) {
     editorSave = serializeLevel()
   }
@@ -3284,8 +3208,7 @@ function startPlaytest() {
   activeField = null
   editorSave = serializeLevel()
   playtesting = true
-  applyLevelData(editorSave) // play a copy of the level
-  timer.reset()
+  applyLevelData(editorSave)
   SetMode(1)
 }
 
@@ -3301,7 +3224,6 @@ function cycleSelectedObject(step) {
 }
 
 function newLevel() {
-  // click (or press Delete) twice, so you don't lose your level by accident
   if (millis() > confirmNewUntil) {
     confirmNewUntil = millis() + 3000
     editorMessage = "Click New again to clear the level."
@@ -3317,7 +3239,6 @@ function newLevel() {
   editorMessage = "New level created."
 }
 
-// same format as the files in JS/spelAssets/levels
 function serializeLevel() {
   const data = [{
     name: level.name,

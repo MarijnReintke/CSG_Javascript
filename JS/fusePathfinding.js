@@ -3,12 +3,6 @@
 
 var fuseSelected = false
 
-function resetFuseSelection(leftPressed) {
-  if (!leftPressed) {
-    fuseSelected = false
-  }
-}
-
 function fuseCellIsAvailable(x, y, ignoredObject, allowBomb = false) {
   if (outOfBounds(x, y)) {
     return false
@@ -68,8 +62,8 @@ function findFusePath(start, target, ignoredObject) {
 }
 
 function updateFusePlacement(fuse, cellX, cellY, leftPressed) {
-  resetFuseSelection(leftPressed)
   if (!leftPressed) {
+    fuseSelected = false
     return fuse
   }
 
