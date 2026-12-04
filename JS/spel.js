@@ -2191,6 +2191,8 @@ function gameLoop() {
   if (LEVELCOMPLETE) {
     push()
     textAlign(CENTER,CENTER)
+    stroke(0,0,0)
+    strokeWeight(6)
     fill(255,255,255)
     textSize(75*gridScale)
     textStyle(BOLD)
@@ -2795,13 +2797,6 @@ function keyPressed(event) {
     SetMode(1)
   }
 
-  if (key == 'v' && debug) {
-    openEditor(serializeLevel(),3)
-  }
-  if (key == 'b' && debug) {
-    openEditor(serializeLevel(),4)
-  }
-
   if (key == 'z' && MODE == 2) {
     if (keyCooldown > 0) {
       return
@@ -2843,7 +2838,7 @@ function keyPressed(event) {
 
 // ============================================================
 //  LEVEL EDITOR -- Gegenereerd door Claude en nog verder aangepast door mij
-//  "Create a fletched out level editor for players to load in, edit and save their levels."
+//  "Create a fletched out level editor using my current level editor and let players load in, edit and save their levels."
 // ============================================================
 
 let editorSave = null
@@ -3270,7 +3265,6 @@ function exportLevel() {
 function importLevel(file) {
   if (MODE !== 3 && MODE !== 4) return
 
-  // keep a backup in case the file turns out to be broken
   const backup = serializeLevel()
 
   try {
