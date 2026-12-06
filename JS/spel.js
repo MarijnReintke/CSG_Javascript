@@ -105,68 +105,6 @@ class Obstruction extends Block {
 
 }
 
-class Hazard extends Block {
-  constructor(x,y) {
-    super(x,y)
-    this.layer = 2
-    this.active = false
-    this.interval = 3
-    this.tickCount = 0
-    this.canCollide = false
-  }
-
-  switch() {
-    if (this.active) {
-      this.active = false
-    }
-    else {
-      this.active = true
-    }
-  }
-
-  update() {
-    this.x = snapToGrid(this.x)
-    this.y = snapToGrid(this.y)
-  }
-
-  teken() {
-    if (this.hidden) {
-      return
-    }
-
-    push();
-    noStroke();
-    let aantalKringen = 5
-    let offset = round(frameCount*3/targetFrameRate)
-    for (var a=0;a<aantalKringen;a++) {
-      if (this.active) {
-        fill(((a+offset) % 2)*255,0,0,1)
-      }
-      else {
-        fill(((this.tickCount) % (this.interval))*255/this.interval,0,0,1)
-      }
-      rect(this.x+a*gridSize/2/aantalKringen,this.y+a*gridSize/2/aantalKringen,this.width-(a*gridSize/aantalKringen))
-    }
-    pop();
-  }
-
-  tick() {
-    if (this.active) {
-      return this.switch()
-    }
-    this.tickCount++
-    if (this.tickCount >= this.interval) {
-      this.switch()
-      this.tickCount = 0
-    }
-  }
-
-  getArray() {
-    return hazards
-  }
-
-}
-
 class Fuse extends Block {
   constructor(x,y) {
     super(x,y)
@@ -1068,11 +1006,7 @@ class Plr {
   }
 
   hazardCheck() {
-    for (var a = 0; a < hazards.length; a++) {
-      if (hazards[a].active && hazards[a].x == this.targetX && hazards[a].y == this.targetY) {
-        GAMEOVER = true
-      }
-    }
+
     for (let orb of elecOrbs) {
       if (orb.targetX == this.targetX && orb.targetY == this.targetY) {
         GAMEOVER = true
@@ -1722,7 +1656,6 @@ var buildOrientation = 'top'
 var buildId = 0
 var buildNormallyActive = false
 
-var hazards = []
 var obstructions = []
 var fuses = []
 var bombs = []
@@ -1742,10 +1675,10 @@ var switches = []
 var laserCannons = []
 var lasers = []
 var sensors = []
-const objects = [Tile, Obstruction, Hazard, Bomb, FuseAttachment, Door, Exit, Button, Switch, LaserCannon, Sensor]
+const objects = [Bomb, Button, Door, Exit, FuseAttachment, LaserCannon, Obstruction, Sensor, Switch, Tile]
 const objectArrays = []
 
-var debug = true
+var debug = false
 
 var levels = []
 var dynamiteSprites = []
@@ -2325,7 +2258,7 @@ function buildLoop() {
   const cellY = snapToGrid(mouseY-heightOffset)
 
   if (!selectedObject) {
-    selectedObject = Hazard
+    selectedObject = objects[0]
   }
   if (!currentObject || currentObject.constructor.name !== selectedObject.name) {
     currentObject = new selectedObject()
@@ -2434,7 +2367,9 @@ function objectOverlapsCell(obj, cellX, cellY) {
   return false;
 }
 
+var selectedDeleteObject = null
 function drawHoveredObjectHighlight() {
+  selectedDeleteObject = null
 
   const cellX = snapToGrid(mouseX-widthOffset)
   const cellY = snapToGrid(mouseY-heightOffset)
@@ -2447,6 +2382,7 @@ function drawHoveredObjectHighlight() {
     for (const objectArray of objectArrays) {
       for (const object of objectArray) {
         if (object.layer == currentLayer && objectOverlapsCell(object,cellX,cellY)) {
+          selectedDeleteObject = object
           push()
           noFill()
           stroke(255, 75, 100)
@@ -2474,24 +2410,6 @@ function drawHoveredObjectHighlight() {
     }
   }
 
-}
-
-function printLevel() {
-  let levelArray = []
-  for (let objectArray of objectArrays) {
-    for (let object of objectArray) {
-      let obj = {
-        class: object.constructor.name,
-        gridX: object.x/gridSize,
-        gridY: object.y/gridSize,
-        orientation: object.orientation,
-        id: object.id,
-        normallyActive: object.normallyActive,
-      }
-      levelArray.push(obj)
-    }
-  }
-  print(levelArray)
 }
 
 function loadLevel(lvl) {
@@ -2845,18 +2763,40 @@ let editorSave = null
 let playtesting = false
 let activeField = null
 let editorMessage = ""
+let editorMessageSetAt = 0
+let editorMessageDuration = 0
+const tooltipInterval = 15000
+let tooltipIndex = 0
+let tooltipShownAt = 0
+
+const editorTooltips = [
+  "Drag a .json file onto the game to load a level.",
+  "Press [TAB] to cycle between these faster!",
+  "Hold [SPACE] to show only the layer you're working on!",
+  "Dont be afraid to close the editor at any time, your progress will be saved!",
+  "Liking the game so far? Great! That means a good grade for me! :)",
+  "When drawing a fuse, try testing out the pathfinding by clicking an empty cell and see if the fuse can reach it!",
+  "This was originally gonna be a 2D platformer, but I found another game and got inspired to make this instead.",
+  "Try changing the Name, Wire limit and Interval of the level!",
+  "This editor was only going to be for me to make levels for the game, but I thought why not make it a feature!?",
+  "Why are we blowing up the room? Because we can! And because it makes the game more fun!",
+  "I made way too many of these didn't I? 🥲",
+  "I started off making this game with an original idea, but I found a game that did the same.",
+  "So I decided to make this game a clone of that game, but with my own levels!"
+]
 let previewLayer = 2
 let confirmNewUntil = 0
 
 class EditorButton extends TextButton {
-  constructor(x,y,w,h,label,onClick) {
+  constructor(x,y,w,h,label,onClick,visibleCheck) {
     super(x+w/2,y+h/2,w,h)
     this.label = label
     this.onClick = onClick
+    this.visibleCheck = visibleCheck ?? (() => { return MODE == 3 || MODE == 4 })
   }
 
   isVisible() {
-    return MODE == 3 || MODE == 4
+    return this.visibleCheck()
   }
 
   update() {
@@ -3027,7 +2967,9 @@ function editorKeyPressed() {
   if (key == 'b') return setEditorTool(4)
   if (key == 'q') return startPlaytest()
   if (key == 'Delete') return newLevel()
-  if (key == 'Tab') return printLevel()
+  if (key == 'Tab') {
+    return nextTooltip()
+  }
 
   const up = key == 'w' || keyCode == '38'
   const down = key == 's' || keyCode == '40'
@@ -3063,8 +3005,8 @@ function setupEditor() {
   textButtons.push(
     new EditorButton(10,row1,100,30,"Build [V]",() => setEditorTool(3)),
     new EditorButton(118,row1,110,30,"Delete [B]",() => setEditorTool(4)),
-    new EditorButton(250,row1,30,30,"<",() => { cycleSelectedObject(-1); setEditorTool(3) }),
-    new EditorButton(440,row1,30,30,">",() => { cycleSelectedObject(1); setEditorTool(3) }),
+    new EditorButton(250,row1,30,30,"<",() => { cycleSelectedObject(-1); setEditorTool(3) },() => { return MODE == 3 }),
+    new EditorButton(440,row1,30,30,">",() => { cycleSelectedObject(1); setEditorTool(3) },() => { return MODE == 3 }),
     new EditorButton(width-340,row1,90,30,"New",newLevel),
     new EditorButton(width-242,row1,90,30,"Export",exportLevel),
     new EditorButton(width-144,row1,134,30,"Playtest [Q]",startPlaytest),
@@ -3125,6 +3067,37 @@ function editorLoop() {
   drawEditorText()
 }
 
+function setEditorMessage(message, duration = 4000) {
+  editorMessage = message
+  editorMessageSetAt = millis()
+  editorMessageDuration = duration
+}
+
+function getEditorMessage() {
+  const now = millis()
+
+  if (editorMessage && now - editorMessageSetAt < editorMessageDuration) {
+    return editorMessage
+  }
+  editorMessage = ""
+
+  tooltipShownAt = max(tooltipShownAt, editorMessageSetAt + editorMessageDuration)
+
+  const steps = floor((now - tooltipShownAt) / tooltipInterval)
+  if (steps > 0) {
+    tooltipIndex = (tooltipIndex + steps) % editorTooltips.length
+    tooltipShownAt += steps * tooltipInterval
+  }
+
+  return editorTooltips[tooltipIndex]
+}
+
+function nextTooltip() {
+  editorMessage = ""
+  tooltipIndex = (tooltipIndex + 1) % editorTooltips.length
+  tooltipShownAt = millis()
+}
+
 function drawEditorText() {
   const top = heightOffset + gridHeight*gridSize
   let info = ""
@@ -3149,8 +3122,11 @@ function drawEditorText() {
     textSize(16)
     textAlign(CENTER,CENTER)
     fill(255)
-    if (selectedObject) {
+    if (MODE == 3 && selectedObject) {
       text(selectedObject.name,360,top+25)
+    } else if (MODE == 4 && selectedDeleteObject) {
+      fill(255,100,125)
+      text(selectedDeleteObject.constructor.name,340,top+25)
     }
     textSize(14)
     textAlign(LEFT,CENTER)
@@ -3161,15 +3137,15 @@ function drawEditorText() {
     }
     text(info,10,top+105)
     fill(155,230,155)
-    text(editorMessage || "Load a level: drag a .json file onto the game.",10,top+133)
+    text(getEditorMessage(),10,top+133)
   pop()
 }
 
 function openEditor(levelData, mode = 3) {
   LEVELEDITOR = true
   playtesting = false
-  editorMessage = ""
   level.currentLevel = 0
+  editorMessage = ""
 
   if (levelData) {
     editorSave = levelData
@@ -3195,11 +3171,10 @@ function setEditorTool(mode) {
 
 function startPlaytest() {
   if (fuseAttachments.length == 0 || bombs.length == 0) {
-    editorMessage = "Place a FuseAttachment and a Bomb before playtesting."
+    setEditorMessage("Place a FuseAttachment and a Bomb before playtesting.")
     return
   }
 
-  editorMessage = ""
   activeField = null
   editorSave = serializeLevel()
   playtesting = true
@@ -3221,7 +3196,7 @@ function cycleSelectedObject(step) {
 function newLevel() {
   if (millis() > confirmNewUntil) {
     confirmNewUntil = millis() + 3000
-    editorMessage = "Click New again to clear the level."
+    setEditorMessage("Click New again to clear the level.")
     return
   }
 
@@ -3231,7 +3206,7 @@ function newLevel() {
   level.wireLimit = 99
   level.wireInterval = 2
   gameState.activeIds = []
-  editorMessage = "New level created."
+  setEditorMessage("New level created.")
 }
 
 function serializeLevel() {
@@ -3259,7 +3234,7 @@ function serializeLevel() {
 
 function exportLevel() {
   saveJSON(serializeLevel(), level.name + ".json")
-  editorMessage = "Level exported."
+  setEditorMessage("Level exported.")
 }
 
 function importLevel(file) {
@@ -3280,9 +3255,9 @@ function importLevel(file) {
     }
     activeField = null
     applyLevelData(data)
-    editorMessage = "Loaded " + file.name
+    setEditorMessage("Loaded " + file.name)
   } catch (error) {
     applyLevelData(backup)
-    editorMessage = "Could not load " + file.name + ": not a valid level file."
+    setEditorMessage("Could not load " + file.name + ": not a valid level file.")
   }
 }
