@@ -293,6 +293,25 @@ class FuseAttachment extends Block {
     }
   }
 
+  hasWallBehind() {
+    let wallX = this.x
+    let wallY = this.y
+
+    if (this.orientation == 'top') {
+      wallY += gridSize
+    } else if (this.orientation == 'right') {
+      wallX -= gridSize
+    } else if (this.orientation == 'bottom') {
+      wallY -= gridSize
+    } else if (this.orientation == 'left') {
+      wallX += gridSize
+    } else {
+      return false
+    }
+
+    return obstructions.some(wall => objectOverlapsCell(wall,wallX,wallY))
+  }
+
   teken() {
     this.findShape()
     image(wireSprites[this.shape],this.x,this.y,gridSize,gridSize)
@@ -1701,7 +1720,10 @@ var levelButtonSprites = []
 var numberSprites = []
 var questionMarkSprites = []
 var levelEditorButtonSprites = []
+var mp3
 var wireSprites
+var arrowPNG
+var grayscaleArrowPNG
 
 function preload() {
   let children
@@ -1861,10 +1883,14 @@ function preload() {
   }
 
   arrowPNG = loadImage('JS/spelAssets/arrow.png')
+
+  mp3 = loadSound('JS/spelAssets/sounds/Claire de lune.mp3')
 }
 
 function setup() {
   canvas = createCanvas(gridWith*gridSize+230*gridScale,gridHeight*gridSize+300*gridScale);
+  grayscaleArrowPNG = arrowPNG.get()
+  grayscaleArrowPNG.filter(GRAY)
   widthOffset = 230*gridScale/2
   heightOffset = 300*gridScale/2-gridSize
   canvas.parent('processing');
@@ -1910,6 +1936,7 @@ function setup() {
   }
 
   setupEditor()
+
 }
 
 let fps = 0
@@ -1979,6 +2006,9 @@ function drawAll() {
   let yOffset = floor(random(-shakeIntensity,shakeIntensity+1))*gridScale
   translate(xOffset,yOffset)
 
+  fill(28,23,30)
+  rect(0,0,gridWith*gridSize,gridHeight*gridSize)
+
   const allObjectArrays = [fuses, elecOrbs, ...objectArrays, [entrance], lasers];
   for (const objectArray of allObjectArrays) {
     for (const obj of [...objectArray]) {
@@ -2041,6 +2071,17 @@ function drawAll() {
     pop()
   }
 
+  if (MODE == 1 && bombs.length > 0 && !bombConnected) {
+    let yOffset = sin(frameCount*2)*5
+    push()
+      imageMode(CENTER)
+      tint(255,fuses.length == 0 && fuseAttachments.length > 0 ? 1 : 0.5)
+      translate(bombs[0].x+gridSize/2,bombs[0].y+yOffset-gridSize)
+      rotate(-90)
+      image(grayscaleArrowPNG,0,0,gridSize,gridSize)
+    pop()
+  }
+
   plr.teken()
   fill(5,10,15)
   rect(gridSize*gridWith,0,gridSize*2,gridSize*gridHeight)
@@ -2060,10 +2101,6 @@ function gameLoop() {
   }
 
   background(5,10,15)
-  push()
-    fill(28,23,30)
-    rect(widthOffset,heightOffset,gridWith*gridSize,gridHeight*gridSize)
-  pop()
 
   push()
     translate(widthOffset,heightOffset)
@@ -2211,6 +2248,11 @@ function playerLoop() {
 }
 
 var fuse;
+function updateBombConnected() {
+  bombConnected = fuses.length > 0 && bombs.length > 0 &&
+    fuses[fuses.length-1].x == bombs[0].x && fuses[fuses.length-1].y == bombs[0].y
+}
+
 function tekenLoop() {
   plr.hidden = true
   plr.anchored = true
@@ -2219,6 +2261,7 @@ function tekenLoop() {
   const cellY = snapToGrid(mouseY-heightOffset)
   const leftPressed = mouseIsPressed === true && mouseButton === LEFT
 
+  updateBombConnected()
   if (outOfBounds(cellX,cellY)) {
     return drawAll()
   }
@@ -2232,7 +2275,7 @@ function tekenLoop() {
 
   fuse = updateFusePlacement(fuse,cellX,cellY,leftPressed)
 
-  bombConnected = fuses.length > 0 && bombs.length > 0 && fuses[fuses.length-1].x == bombs[0].x && fuses[fuses.length-1].y == bombs[0].y
+  updateBombConnected()
 
   drawAll()
 
@@ -2288,8 +2331,38 @@ function buildLoop() {
 
   previewLayer = currentObject.layer
 
+  const hasSinglePlacementLimit = selectedObject == Bomb || selectedObject == FuseAttachment || selectedObject == Exit
   if (!validPosition(currentObject)) {
     return drawAll()
+  }
+
+  if (selectedObject == Exit && currentObject.x !== gridSize*(gridWith-1)) {
+    if (mouseIsPressed === true && mouseButton === LEFT) {
+      showPlacementHint("Exit can only be placed in the right column.")
+    }
+    currentObject.getArray().push(currentObject)
+    drawAll()
+    currentObject.getArray().splice(currentObject.getArray().indexOf(currentObject),1)
+    return
+  }
+
+  if (selectedObject == FuseAttachment && !currentObject.hasWallBehind()) {
+    if (mouseIsPressed === true && mouseButton === LEFT) {
+      showPlacementHint("Place the FuseAttachment against a wall, facing away from it.")
+    }
+    currentObject.getArray().push(currentObject)
+    drawAll()
+    currentObject.getArray().splice(currentObject.getArray().indexOf(currentObject),1)
+    return
+  }
+
+  if (mouseIsPressed === true && mouseButton === LEFT &&
+      hasSinglePlacementLimit && currentObject.getArray().length > 0) {
+    showPlacementHint("Only one " + selectedObject.name + " can be placed.")
+    currentObject.getArray().push(currentObject)
+    drawAll()
+    currentObject.getArray().splice(currentObject.getArray().indexOf(currentObject),1)
+    return
   }
 
   if (mouseIsPressed === true && mouseButton === LEFT) {
@@ -2765,24 +2838,24 @@ let activeField = null
 let editorMessage = ""
 let editorMessageSetAt = 0
 let editorMessageDuration = 0
+let placementHint = ""
+let placementHintSetAt = 0
+const placementHintDuration = 2000
 const tooltipInterval = 15000
 let tooltipIndex = 0
 let tooltipShownAt = 0
 
 const editorTooltips = [
-  "Drag a .json file onto the game to load a level.",
-  "Press [TAB] to cycle between these faster!",
-  "Hold [SPACE] to show only the layer you're working on!",
-  "Dont be afraid to close the editor at any time, your progress will be saved!",
-  "Liking the game so far? Great! That means a good grade for me! :)",
-  "When drawing a fuse, try testing out the pathfinding by clicking an empty cell and see if the fuse can reach it!",
-  "This was originally gonna be a 2D platformer, but I found another game and got inspired to make this instead.",
-  "Try changing the Name, Wire limit and Interval of the level!",
-  "This editor was only going to be for me to make levels for the game, but I thought why not make it a feature!?",
-  "Why are we blowing up the room? Because we can! And because it makes the game more fun!",
-  "I made way too many of these didn't I? 🥲",
-  "I started off making this game with an original idea, but I found a game that did the same.",
-  "So I decided to make this game a clone of that game, but with my own levels!"
+  "TIP: Drag a .json file onto the game to load a level.",
+  "TIP: Press [TAB] to cycle between these faster!",
+  "TIP: Hold [SPACE] to show only the layer you're working on!",
+  "TIP: Dont be afraid to close the editor at any time, your progress will be saved!",
+  "TIP: Liking the game so far? Great! That means a good grade for me! :)",
+  "TIP: When drawing a fuse, try testing out the pathfinding by clicking an empty cell and seeing if the fuse can reach it!",
+  "FUN FACT: This was originally gonna be a 2D platformer, but I found another game and got inspired to make this instead.",
+  "TIP: Try changing the Name, Wire limit and Interval of the level!",
+  "FUN FACT: This editor was only going to be for me to make levels for the game, but I thought why not make it a feature!?",
+  "IMPORTANT: Blowing up the room is required! (There's no actual reason)",
 ]
 let previewLayer = 2
 let confirmNewUntil = 0
@@ -3065,6 +3138,7 @@ function editorLoop() {
   drawHoveredObjectHighlight()
   drawLevelTitle()
   drawEditorText()
+  drawPlacementHint()
 }
 
 function setEditorMessage(message, duration = 4000) {
@@ -3090,6 +3164,33 @@ function getEditorMessage() {
   }
 
   return editorTooltips[tooltipIndex]
+}
+
+function showPlacementHint(message) {
+  placementHint = message
+  placementHintSetAt = millis()
+}
+
+function drawPlacementHint() {
+  if (!placementHint || millis() - placementHintSetAt >= placementHintDuration) {
+    placementHint = ""
+    return
+  }
+
+  push()
+    textAlign(CENTER,CENTER)
+    textSize(14)
+    const padding = 8
+    const boxWidth = textWidth(placementHint) + padding*2
+    const boxHeight = 24
+    const x = constrain(mouseX,boxWidth/2+4,width-boxWidth/2-4)
+    const y = max(boxHeight/2+4,mouseY-boxHeight)
+    noStroke()
+    fill(5,10,15,230)
+    rect(x-boxWidth/2,y-boxHeight/2,boxWidth,boxHeight,4)
+    fill(255)
+    text(placementHint,x,y)
+  pop()
 }
 
 function nextTooltip() {
