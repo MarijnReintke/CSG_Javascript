@@ -2,8 +2,8 @@ class Block {
   constructor(x,y) {
     this.x = x
     this.y = y
-    this.width = gridSize
-    this.height = gridSize
+    this.width = Spel.gridSize
+    this.height = Spel.gridSize
     this.hidden = false
     this.canCollide = true
   }
@@ -25,15 +25,15 @@ class Tile extends Block {
       return
     }
 
-    if (this.x/gridSize % 2 == 0) {
-      if (this.y/gridSize % 2 == 0) {
+    if (this.x/Spel.gridSize % 2 == 0) {
+      if (this.y/Spel.gridSize % 2 == 0) {
         this.spriteIndex = 1
       }
       else {
         this.spriteIndex = 0
       }
     } else {
-      if (this.y/gridSize % 2 == 0) {
+      if (this.y/Spel.gridSize % 2 == 0) {
         this.spriteIndex = 0
       }
       else {
@@ -41,16 +41,16 @@ class Tile extends Block {
       }
     }
 
-    if (MODE == 1 && !(this.x == 0 || this.x == gridSize*(gridWith-1) 
-        || this.y == 0 || this.y == gridSize*(gridHeight-1))) {
-      for (let tileHighlight of tileHighlights) {
+    if (Spel.MODE == 1 && !(this.x == 0 || this.x == Spel.gridSize*(Spel.gridWith-1)
+        || this.y == 0 || this.y == Spel.gridSize*(Spel.gridHeight-1))) {
+      for (let tileHighlight of Spel.tileHighlights) {
         if (this.x == tileHighlight.x && this.y == tileHighlight.y) {
           tileHighlight.parent = this
         }
       }
-      if (!tileHighlights.some(tileHighlight => tileHighlight.parent == this)) {
+      if (!Spel.tileHighlights.some(tileHighlight => tileHighlight.parent == this)) {
         let tileHighlight = new TileHighlight(this)
-        tileHighlights.push(tileHighlight)
+        Spel.tileHighlights.push(tileHighlight)
       }
     }
   }
@@ -60,10 +60,10 @@ class Tile extends Block {
       return
     }
 
-    image(tileSprites[this.spriteIndex],this.x,this.y,gridSize,gridSize)
+    image(Spel.tileSprites[this.spriteIndex],this.x,this.y,Spel.gridSize,Spel.gridSize)
 
-    if (MODE == 1) {
-      for (let tileHighlight of tileHighlights) {
+    if (Spel.MODE == 1) {
+      for (let tileHighlight of Spel.tileHighlights) {
         if (tileHighlight.parent == this) {
           tileHighlight.teken()
           return
@@ -73,7 +73,7 @@ class Tile extends Block {
   }
 
   getArray() {
-    return tiles
+    return Spel.tiles
   }
 
 }
@@ -95,12 +95,12 @@ class Obstruction extends Block {
       return
     }
 
-    image(obstructionSprites[this.spriteIndex],this.x,this.y,gridSize,gridSize)
+    image(Spel.obstructionSprites[this.spriteIndex],this.x,this.y,Spel.gridSize,Spel.gridSize)
     
   }
 
   getArray() {
-    return obstructions
+    return Spel.obstructions
   }
 
 }
@@ -114,13 +114,13 @@ class Fuse extends Block {
     this.origin;
     this.canCollide = false
     this.shape
-    if (fuses.length > 0) {
-      this.origin = fuses[0].origin
+    if (Spel.fuses.length > 0) {
+      this.origin = Spel.fuses[0].origin
     }
   }
 
   validPosition() {
-    const collidableObjects = [fuses,fuseAttachments,obstructions,doors,buttons,exits,[entrance],switches,laserCannons]
+    const collidableObjects = [Spel.fuses,Spel.fuseAttachments,Spel.obstructions,Spel.doors,Spel.buttons,Spel.exits,[Spel.entrance],Spel.switches,Spel.laserCannons]
 
     for (let array of collidableObjects) {
       for (let obj of array) {
@@ -130,20 +130,20 @@ class Fuse extends Block {
       }
     }
 
-    if (fuseAttachments.length == 0) {
+    if (Spel.fuseAttachments.length == 0) {
       return false
     }
 
-    if (fuses.length == 0) {
-      for (var a=0;a < fuseAttachments.length;a++) {
-        if ((abs(this.x-fuseAttachments[a].x) + abs(this.y-fuseAttachments[a].y)) == gridSize) {
-          this.origin = fuseAttachments[a]
+    if (Spel.fuses.length == 0) {
+      for (var a=0;a < Spel.fuseAttachments.length;a++) {
+        if ((abs(this.x-Spel.fuseAttachments[a].x) + abs(this.y-Spel.fuseAttachments[a].y)) == Spel.gridSize) {
+          this.origin = Spel.fuseAttachments[a]
           return true
         }
       }
     }
     else {
-      if ((abs(this.x-fuses[fuses.length-1].x) + abs(this.y-fuses[fuses.length-1].y)) == gridSize) {
+      if ((abs(this.x-Spel.fuses[Spel.fuses.length-1].x) + abs(this.y-Spel.fuses[Spel.fuses.length-1].y)) == Spel.gridSize) {
         return true
       }
     }
@@ -152,13 +152,13 @@ class Fuse extends Block {
   }
 
   getArray() {
-    return fuses
+    return Spel.fuses
   }
 
   teken() {
-    if (fuseAttachments.includes(this.origin)) {
-      image(wireSprites[this.shape],this.x,this.y,gridSize,gridSize)
-      const elec = elecs.find(elec => elec.parent == this)
+    if (Spel.fuseAttachments.includes(this.origin)) {
+      image(Spel.wireSprites[this.shape],this.x,this.y,Spel.gridSize,Spel.gridSize)
+      const elec = Spel.elecs.find(elec => elec.parent == this)
       if (elec) {
         elec.teken()
       }
@@ -166,8 +166,8 @@ class Fuse extends Block {
   }
 
   update() {
-    if (!fuseAttachments.includes(this.origin)) {
-      fuses.splice(0, fuses.length)
+    if (!Spel.fuseAttachments.includes(this.origin)) {
+      Spel.fuses.splice(0, Spel.fuses.length)
       return
     }
 
@@ -180,15 +180,15 @@ class Fuse extends Block {
     this.findShape()
 
     if (this.electrified) {
-      if (!elecs.some(elec => elec.parent == this)) {
+      if (!Spel.elecs.some(elec => elec.parent == this)) {
         let elec = new Electricity(this,this.shape)
-        elecs.push(elec)
+        Spel.elecs.push(elec)
       }
     }
   }
 
   findShape() {
-    const fuseIndex = fuses.indexOf(this)
+    const fuseIndex = Spel.fuses.indexOf(this)
 
     let previousFuse = null
     let nextFuse = null
@@ -196,11 +196,11 @@ class Fuse extends Block {
     if (fuseIndex === 0) {
       previousFuse = this.origin
     } else {
-      previousFuse = fuses[fuseIndex - 1]
+      previousFuse = Spel.fuses[fuseIndex - 1]
     }
 
-    if (fuseIndex + 1 < fuses.length) {
-      nextFuse = fuses[fuseIndex + 1]
+    if (fuseIndex + 1 < Spel.fuses.length) {
+      nextFuse = Spel.fuses[fuseIndex + 1]
     }
 
     let prevDx = 0
@@ -220,39 +220,39 @@ class Fuse extends Block {
     let shape
 
     if (previousFuse && nextFuse) {
-      if (prevDx == -gridSize && nextDx == gridSize ||
-          prevDx == gridSize && nextDx == -gridSize) {
+      if (prevDx == -Spel.gridSize && nextDx == Spel.gridSize ||
+          prevDx == Spel.gridSize && nextDx == -Spel.gridSize) {
         shape = "horizontal"
       } else if (
-          prevDy == -gridSize && nextDy == gridSize ||
-          prevDy == gridSize && nextDy == -gridSize
+          prevDy == -Spel.gridSize && nextDy == Spel.gridSize ||
+          prevDy == Spel.gridSize && nextDy == -Spel.gridSize
       ) {
         shape = "vertical"
       } else if (
-          (prevDx == -gridSize && nextDy == -gridSize) ||
-          (prevDy == -gridSize && nextDx == -gridSize)) {
+          (prevDx == -Spel.gridSize && nextDy == -Spel.gridSize) ||
+          (prevDy == -Spel.gridSize && nextDx == -Spel.gridSize)) {
         shape = "bottom-right"
       } else if (
-          (prevDx == gridSize && nextDy == -gridSize) ||
-          (prevDy == -gridSize && nextDx == gridSize)) {
+          (prevDx == Spel.gridSize && nextDy == -Spel.gridSize) ||
+          (prevDy == -Spel.gridSize && nextDx == Spel.gridSize)) {
         shape = "bottom-left"
       } else if (
-          (prevDx == -gridSize && nextDy == gridSize) ||
-          (prevDy == gridSize && nextDx == -gridSize)) {
+          (prevDx == -Spel.gridSize && nextDy == Spel.gridSize) ||
+          (prevDy == Spel.gridSize && nextDx == -Spel.gridSize)) {
         shape = "top-right"
       } else if (
-          (prevDx == gridSize && nextDy == gridSize) ||
-          (prevDy == gridSize && nextDx == gridSize)) {
+          (prevDx == Spel.gridSize && nextDy == Spel.gridSize) ||
+          (prevDy == Spel.gridSize && nextDx == Spel.gridSize)) {
         shape = "top-left"
       }
     } else if (previousFuse) {
-      if (prevDx == gridSize) {
+      if (prevDx == Spel.gridSize) {
         shape = "left-end"
-      } else if (prevDx == -gridSize) {
+      } else if (prevDx == -Spel.gridSize) {
         shape = "right-end"
-      } else if (prevDy == gridSize) {
+      } else if (prevDy == Spel.gridSize) {
         shape = "top-end"
-      } else if (prevDy == -gridSize) {
+      } else if (prevDy == -Spel.gridSize) {
         shape = "bottom-end"
       }
     }
@@ -272,7 +272,7 @@ class FuseAttachment extends Block {
     this.layer = 1
     this.canCollide = false
     this.electrified = false
-    this.orientation = buildOrientation
+    this.orientation = Spel.buildOrientation
     this.shape
   }
 
@@ -280,16 +280,16 @@ class FuseAttachment extends Block {
     this.x = snapToGrid(this.x)
     this.y = snapToGrid(this.y)
 
-    if (MODE !== 2) {
+    if (Spel.MODE !== 2) {
       this.electrified = false
     } else {
       this.electrified = true
     }
 
     this.findShape()
-    if (this.electrified && !elecs.some(elec => elec.parent == this)) {
+    if (this.electrified && !Spel.elecs.some(elec => elec.parent == this)) {
       let elec = new Electricity(this,this.shape)
-      elecs.push(elec)
+      Spel.elecs.push(elec)
     }
   }
 
@@ -298,25 +298,25 @@ class FuseAttachment extends Block {
     let wallY = this.y
 
     if (this.orientation == 'top') {
-      wallY += gridSize
+      wallY += Spel.gridSize
     } else if (this.orientation == 'right') {
-      wallX -= gridSize
+      wallX -= Spel.gridSize
     } else if (this.orientation == 'bottom') {
-      wallY -= gridSize
+      wallY -= Spel.gridSize
     } else if (this.orientation == 'left') {
-      wallX += gridSize
+      wallX += Spel.gridSize
     } else {
       return false
     }
 
-    return obstructions.some(wall => objectOverlapsCell(wall,wallX,wallY))
+    return Spel.obstructions.some(wall => objectOverlapsCell(wall,wallX,wallY))
   }
 
   teken() {
     this.findShape()
-    image(wireSprites[this.shape],this.x,this.y,gridSize,gridSize)
+    image(Spel.wireSprites[this.shape],this.x,this.y,Spel.gridSize,Spel.gridSize)
     if (this.electrified) {
-      const elec = elecs.find(elec => elec.parent == this)
+      const elec = Spel.elecs.find(elec => elec.parent == this)
       if (elec) {
         elec.teken()
       }
@@ -331,17 +331,17 @@ class FuseAttachment extends Block {
     let prevDy = 0
 
     if (this.orientation == 'right') {
-      prevDx = -gridSize
+      prevDx = -Spel.gridSize
     } else if (this.orientation == 'left') {
-      prevDx = gridSize
+      prevDx = Spel.gridSize
     } else if (this.orientation == 'bottom') {
-      prevDy = -gridSize
+      prevDy = -Spel.gridSize
     } else if (this.orientation == 'top') {
-      prevDy = gridSize
+      prevDy = Spel.gridSize
     }
 
-    if (fuses.length > 0 && fuseAttachments.indexOf(this) == 0) {
-      nextFuse = fuses[0]
+    if (Spel.fuses.length > 0 && Spel.fuseAttachments.indexOf(this) == 0) {
+      nextFuse = Spel.fuses[0]
     }
 
     let nextDx = 0
@@ -354,43 +354,43 @@ class FuseAttachment extends Block {
     let shape
 
     if (previousFuse && nextFuse) {
-      if (prevDx == -gridSize && nextDx == gridSize ||
-          prevDx == gridSize && nextDx == -gridSize) {
+      if (prevDx == -Spel.gridSize && nextDx == Spel.gridSize ||
+          prevDx == Spel.gridSize && nextDx == -Spel.gridSize) {
         shape = "horizontal"
       } else if (
-          prevDy == -gridSize && nextDy == gridSize ||
-          prevDy == gridSize && nextDy == -gridSize
+          prevDy == -Spel.gridSize && nextDy == Spel.gridSize ||
+          prevDy == Spel.gridSize && nextDy == -Spel.gridSize
       ) {
         shape = "vertical"
       } else if (
-          (prevDx == -gridSize && nextDy == -gridSize) ||
-          (prevDy == -gridSize && nextDx == -gridSize)
+          (prevDx == -Spel.gridSize && nextDy == -Spel.gridSize) ||
+          (prevDy == -Spel.gridSize && nextDx == -Spel.gridSize)
       ) {
         shape = "bottom-right"
       } else if (
-          (prevDx == gridSize && nextDy == -gridSize) ||
-          (prevDy == -gridSize && nextDx == gridSize)
+          (prevDx == Spel.gridSize && nextDy == -Spel.gridSize) ||
+          (prevDy == -Spel.gridSize && nextDx == Spel.gridSize)
       ) {
         shape = "bottom-left"
       } else if (
-          (prevDx == -gridSize && nextDy == gridSize) ||
-          (prevDy == gridSize && nextDx == -gridSize)
+          (prevDx == -Spel.gridSize && nextDy == Spel.gridSize) ||
+          (prevDy == Spel.gridSize && nextDx == -Spel.gridSize)
       ) {
         shape = "top-right"
       } else if (
-          (prevDx == gridSize && nextDy == gridSize) ||
-          (prevDy == gridSize && nextDx == gridSize)
+          (prevDx == Spel.gridSize && nextDy == Spel.gridSize) ||
+          (prevDy == Spel.gridSize && nextDx == Spel.gridSize)
       ) {
         shape = "top-left"
       }
     } else if (previousFuse) {
-      if (prevDx == gridSize) {
+      if (prevDx == Spel.gridSize) {
         shape = "left-end"
-      } else if (prevDx == -gridSize) {
+      } else if (prevDx == -Spel.gridSize) {
         shape = "right-end"
-      } else if (prevDy == gridSize) {
+      } else if (prevDy == Spel.gridSize) {
         shape = "top-end"
-      } else if (prevDy == -gridSize) {
+      } else if (prevDy == -Spel.gridSize) {
         shape = "bottom-end"
       }
     }
@@ -403,7 +403,7 @@ class FuseAttachment extends Block {
   }
 
   getArray() {
-    return fuseAttachments
+    return Spel.fuseAttachments
   }
 
 }
@@ -425,11 +425,11 @@ class Bomb extends Block {
       return
     }
 
-    image(dynamiteSprites[this.spriteIndex],this.x,this.y,gridSize,gridSize)
+    image(Spel.dynamiteSprites[this.spriteIndex],this.x,this.y,Spel.gridSize,Spel.gridSize)
   }
 
   getArray() {
-    return bombs
+    return Spel.bombs
   }
 }
 
@@ -451,11 +451,11 @@ class Button extends Block {
   }
 
   teken() {
-    image(buttonSprites[this.spriteIndex],this.x,this.y,this.width,this.width)
+    image(Spel.buttonSprites[this.spriteIndex],this.x,this.y,this.width,this.width)
   }
 
   getArray() {
-    return buttons
+    return Spel.buttons
   }
 }
 
@@ -465,30 +465,30 @@ class Door extends Block {
     this.layer = 2
     this.width
     this.height
-    this.normallyActive = buildNormallyActive
+    this.normallyActive = Spel.buildNormallyActive
     this.open = this.normallyActive
     this.canCollide = !this.open
-    this.orientation = buildOrientation
+    this.orientation = Spel.buildOrientation
     this.rotation
     this.tick = 0
     this.spriteIndex = 0
     this.previousState = this.open
-    this.id = buildId
+    this.id = Spel.buildId
   }
 
   update() {
-    if (gameState.activeIds.includes(this.id)) {
+    if (Spel.gameState.activeIds.includes(this.id)) {
       this.open = !this.normallyActive
     } else {
       this.open = this.normallyActive
     }
 
     if (this.orientation == 'left' || this.orientation == 'right') {
-      this.width = gridSize
-      this.height = gridSize*3
+      this.width = Spel.gridSize
+      this.height = Spel.gridSize*3
     } else {
-      this.width = gridSize*3
-      this.height = gridSize
+      this.width = Spel.gridSize*3
+      this.height = Spel.gridSize
     }
 
     if (this.orientation == 'left') {
@@ -503,7 +503,7 @@ class Door extends Block {
 
     if ((this.tick % 3 == 0 && this.tick > 0) || this.previousState !== this.open) {
       this.tick = 0
-      if (this.spriteIndex == doorSprites.length-1) {
+      if (this.spriteIndex == Spel.doorSprites.length-1) {
         this.spriteIndex = 0
       } else {
         this.spriteIndex++
@@ -534,7 +534,7 @@ class Door extends Block {
       imageMode(CENTER)
       translate(this.x + this.width/2,this.y + this.height/2)
       rotate(this.rotation)
-      image(doorSprites[this.spriteIndex],0,0,gridSize,gridSize*3)
+      image(Spel.doorSprites[this.spriteIndex],0,0,Spel.gridSize,Spel.gridSize*3)
       fill(255,255,255)
       rotate(-this.rotation)
       textAlign(CENTER,CENTER)
@@ -546,7 +546,7 @@ class Door extends Block {
   }
 
   getArray() {
-    return doors
+    return Spel.doors
   }
 
 }
@@ -555,8 +555,8 @@ class Exit extends Block {
   constructor(x,y) {
     super(x,y)
     this.layer = 2
-    this.width = gridSize
-    this.height = gridSize*3
+    this.width = Spel.gridSize
+    this.height = Spel.gridSize*3
     this.open = false
     this.rotation = 180
     this.tick = 0
@@ -565,8 +565,8 @@ class Exit extends Block {
   }
 
   update() {
-    let allButtonsPressed = buttons.every(obj => obj.pressed == true)
-    if (!LEVELCOMPLETE) {
+    let allButtonsPressed = Spel.buttons.every(obj => obj.pressed == true)
+    if (!Spel.LEVELCOMPLETE) {
       if (allButtonsPressed) {
         this.open = true
       }
@@ -577,7 +577,7 @@ class Exit extends Block {
 
     if ((this.tick % 3 == 0 && this.tick > 0) || this.previousState !== this.open) {
       this.tick = 0
-      if (this.spriteIndex == exitSprites.length-1) {
+      if (this.spriteIndex == Spel.exitSprites.length-1) {
         this.spriteIndex = 0
       } else {
         this.spriteIndex++
@@ -608,13 +608,13 @@ class Exit extends Block {
       imageMode(CENTER)
       translate(this.x + this.width/2,this.y + this.height/2)
       rotate(this.rotation)
-      image(exitSprites[this.spriteIndex],0,0,gridSize,gridSize*3)
+      image(Spel.exitSprites[this.spriteIndex],0,0,Spel.gridSize,Spel.gridSize*3)
     pop()
 
   }
 
   getArray() {
-    return exits
+    return Spel.exits
   }
 
 }
@@ -623,17 +623,17 @@ class Switch extends Block {
   constructor(x,y) {
     super(x,y)
     this.layer = 2
-    this.id = buildId
+    this.id = Spel.buildId
   }
 
   teken() {
     push()
-      if (gameState.activeIds.includes(this.id)) {
+      if (Spel.gameState.activeIds.includes(this.id)) {
         fill(210,210,100)
       } else {
         fill(210,210,210)
       }
-      rect(this.x,this.y,gridSize)
+      rect(this.x,this.y,Spel.gridSize)
       fill(0,0,0)
       textAlign(CENTER,CENTER)
       textStyle(BOLD)
@@ -643,7 +643,7 @@ class Switch extends Block {
   }
 
   getArray() {
-    return switches
+    return Spel.switches
   }
 }
 
@@ -651,13 +651,13 @@ class Sensor extends Block {
   constructor(x,y) {
     super(x,y)
     this.layer = 1
-    this.id = buildId
+    this.id = Spel.buildId
     this.canCollide = false
     this.activated = false
   }
 
   teken() {
-    for (let obj of [...elecOrbs,...elecs]) {
+    for (let obj of [...Spel.elecOrbs,...Spel.elecs]) {
       if (objectOverlapsCell(obj,this.x,this.y)) {
         this.activated = true
         break
@@ -671,7 +671,7 @@ class Sensor extends Block {
       } else {
         fill(210,210,210)
       }
-      ellipse(this.x+gridSize/2,this.y+gridSize/2,gridSize)
+      ellipse(this.x+Spel.gridSize/2,this.y+Spel.gridSize/2,Spel.gridSize)
       fill(0,0,0)
       textAlign(CENTER,CENTER)
       textStyle(BOLD)
@@ -681,7 +681,7 @@ class Sensor extends Block {
   }
 
   getArray() {
-    return sensors
+    return Spel.sensors
   }
 }
 
@@ -692,8 +692,8 @@ class Laser {
     this.layer = 2
     this.orientation = orientation
     this.parent = parent
-    this.width = gridSize
-    this.height = gridSize
+    this.width = Spel.gridSize
+    this.height = Spel.gridSize
     this.canCollide = false
   }
 
@@ -702,16 +702,16 @@ class Laser {
     push()
       fill(255,0,0,0.6)
       if (this.orientation == "top" || this.orientation == "bottom") {
-        rect(this.x+gridSize/4,this.y,gridSize/2,gridSize)
+        rect(this.x+Spel.gridSize/4,this.y,Spel.gridSize/2,Spel.gridSize)
       } else {
-        rect(this.x,this.y+gridSize/4,gridSize,gridSize/2)
+        rect(this.x,this.y+Spel.gridSize/4,Spel.gridSize,Spel.gridSize/2)
       }
     pop()
 
   }
 
   getArray() {
-    return lasers
+    return Spel.lasers
   }
 }
 
@@ -719,8 +719,8 @@ class LaserCannon extends Block {
   constructor(x,y) {
     super(x,y)
     this.layer = 2
-    this.normallyActive = buildNormallyActive
-    this.orientation = buildOrientation
+    this.normallyActive = Spel.buildNormallyActive
+    this.orientation = Spel.buildOrientation
     this.rotations = {
       "top": 0,
       "right": 90,
@@ -728,11 +728,11 @@ class LaserCannon extends Block {
       "left": 270,
     }
     this.active = this.normallyActive
-    this.id = buildId
+    this.id = Spel.buildId
   }
 
   update() {
-    if (gameState.activeIds.includes(this.id)) {
+    if (Spel.gameState.activeIds.includes(this.id)) {
       this.active = !this.normallyActive
     } else {
       this.active = this.normallyActive
@@ -743,13 +743,13 @@ class LaserCannon extends Block {
     push()
       rectMode(CENTER)
       textAlign(CENTER)
-      translate(this.x+gridSize/2,this.y+gridSize/2)
+      translate(this.x+Spel.gridSize/2,this.y+Spel.gridSize/2)
       rotate(this.rotations[this.orientation])
       fill(50,50,50)
       if (this.active) {
         fill(200,150,0)
       }
-      rect(0,0,gridSize)
+      rect(0,0,Spel.gridSize)
       fill(255,255,255)
       textAlign(CENTER,CENTER)
       textStyle(BOLD)
@@ -760,7 +760,7 @@ class LaserCannon extends Block {
   }
 
   updateBeam() {
-    if (gameState.activeIds.includes(this.id)) {
+    if (Spel.gameState.activeIds.includes(this.id)) {
       this.active = !this.normallyActive
     } else {
       this.active = this.normallyActive
@@ -773,16 +773,16 @@ class LaserCannon extends Block {
     let xStep = 0
 
     if (this.orientation == "top") {
-      yStep = -gridSize
+      yStep = -Spel.gridSize
     }
     if (this.orientation == "right") {
-      xStep = gridSize
+      xStep = Spel.gridSize
     }
     if (this.orientation == "bottom") {
-      yStep = gridSize
+      yStep = Spel.gridSize
     }
     if (this.orientation == "left") {
-      xStep = -gridSize
+      xStep = -Spel.gridSize
     }
 
     let x = this.x+xStep
@@ -790,17 +790,17 @@ class LaserCannon extends Block {
 
     let laser = new Laser(x,y,this,this.orientation)
     while (validPosition(laser,null,true)) {
-      for (let obj of elecs) {
+      for (let obj of Spel.elecs) {
         if (objectOverlapsCell(laser,obj.x,obj.y)) {
           return
         }
       }
-      for (let obj of elecOrbs) {
+      for (let obj of Spel.elecOrbs) {
         if (objectOverlapsCell(laser,obj.targetX,obj.targetY)) {
           return
         }
       } 
-      lasers.push(laser)
+      Spel.lasers.push(laser)
       x += xStep
       y += yStep
       laser = new Laser(x,y,this,this.orientation)
@@ -809,22 +809,22 @@ class LaserCannon extends Block {
   }
 
   getArray() {
-    return laserCannons
+    return Spel.laserCannons
   }
 }
 
 class Entrance {
   constructor() {
     this.x = 0
-    this.y = gridSize*6
+    this.y = Spel.gridSize*6
     this.layer = 2
-    this.width = gridSize
-    this.height = gridSize*3
+    this.width = Spel.gridSize
+    this.height = Spel.gridSize*3
     this.open = false
     this.rotation = 0
     this.tick = 0
     this.time = 1
-    this.ticksUntilClose = this.time*targetFrameRate
+    this.ticksUntilClose = this.time*Spel.targetFrameRate
     this.spriteIndex = 0
     this.previousState = this.open
     this.canCollide = true
@@ -832,18 +832,18 @@ class Entrance {
 
   openAndClose() {
     this.open = true
-    this.ticksUntilClose = this.time*targetFrameRate
+    this.ticksUntilClose = this.time*Spel.targetFrameRate
   }
 
   update() {
     if (this.ticksUntilClose == 0) {
-      this.ticksUntilClose = this.time*targetFrameRate
+      this.ticksUntilClose = this.time*Spel.targetFrameRate
       this.open = false
     }
 
     if ((this.tick % 3 == 0 && this.tick > 0) || this.previousState !== this.open) {
       this.tick = 0
-      if (this.spriteIndex == entranceSprites.length-1) {
+      if (this.spriteIndex == Spel.entranceSprites.length-1) {
         this.spriteIndex = 0
       } else {
         this.spriteIndex++
@@ -873,7 +873,7 @@ class Entrance {
       imageMode(CENTER)
       translate(this.x + this.width/2,this.y + this.height/2)
       rotate(this.rotation)
-      image(entranceSprites[this.spriteIndex],0,0,gridSize,gridSize*3)
+      image(Spel.entranceSprites[this.spriteIndex],0,0,Spel.gridSize,Spel.gridSize*3)
     pop()
 
   }
@@ -886,10 +886,10 @@ class Plr {
     this.targetY = y
     this.x = x
     this.y = y
-    this.width = gridSize-8*gridScale
-    this.height = gridSize
-    this.spawnX = gridSize
-    this.spawnY = gridSize*7
+    this.width = Spel.gridSize-8*Spel.gridScale
+    this.height = Spel.gridSize
+    this.spawnX = Spel.gridSize
+    this.spawnY = Spel.gridSize*7
     this.previousX = this.spawnX
     this.previousY = this.spawnY
     this.anchored = false
@@ -899,7 +899,7 @@ class Plr {
   }
 
   spawn() {
-    entrance.openAndClose()
+    Spel.entrance.openAndClose()
     this.hidden = false
     this.facing = 'right'
     this.winAnimationTick = 0
@@ -907,7 +907,7 @@ class Plr {
     this.targetY = this.spawnY
     this.previousX = this.targetX
     this.previousY = this.targetY
-    this.x = -gridSize
+    this.x = -Spel.gridSize
     this.y = this.spawnY
   }
 
@@ -917,9 +917,9 @@ class Plr {
     }
     push()
       fill(0,0,0,1)
-      rect(this.x+4*gridScale,this.y+4*gridScale,this.width);
+      rect(this.x+4*Spel.gridScale,this.y+4*Spel.gridScale,this.width);
       fill(255,255,255,1)
-      rect(this.x+4*gridScale + this.width-this.width*0.9,this.y+4*gridScale + this.width-this.width*0.9,this.width*0.8);
+      rect(this.x+4*Spel.gridScale + this.width-this.width*0.9,this.y+4*Spel.gridScale + this.width-this.width*0.9,this.width*0.8);
       fill(125,125,125)
       textAlign(CENTER,CENTER)
       textSize(15)
@@ -929,17 +929,17 @@ class Plr {
   }
 
   interact() {
-    for (let obj of switches) {
+    for (let obj of Spel.switches) {
       let distX = obj.x - this.targetX
       let distY = obj.y - this.targetY
-      if ((this.facing == 'left' && distX == -gridSize && distY == 0) ||
-          (this.facing == 'right' && distX == gridSize && distY == 0) ||
-          (this.facing == 'top' && distY == -gridSize && distX == 0) ||
-          (this.facing == 'bottom' && distY == gridSize && distX == 0)) {
-        if (!gameState.activeIds.includes(obj.id)) {
-          gameState.activeIds.push(obj.id)
+      if ((this.facing == 'left' && distX == -Spel.gridSize && distY == 0) ||
+          (this.facing == 'right' && distX == Spel.gridSize && distY == 0) ||
+          (this.facing == 'top' && distY == -Spel.gridSize && distX == 0) ||
+          (this.facing == 'bottom' && distY == Spel.gridSize && distX == 0)) {
+        if (!Spel.gameState.activeIds.includes(obj.id)) {
+          Spel.gameState.activeIds.push(obj.id)
         } else {
-          gameState.activeIds.splice(gameState.activeIds.indexOf(obj.id),1)
+          Spel.gameState.activeIds.splice(Spel.gameState.activeIds.indexOf(obj.id),1)
         }
         tick()
       }
@@ -948,19 +948,19 @@ class Plr {
 
   winAnimation() {
     let fuseStepsRemaining = 0
-    if (elecOrbs.length > 0) {
-      fuseStepsRemaining = fuses.length - fuses.indexOf(elecOrbs[0].currentFuse)-1
+    if (Spel.elecOrbs.length > 0) {
+      fuseStepsRemaining = Spel.fuses.length - Spel.fuses.indexOf(Spel.elecOrbs[0].currentFuse)-1
     }
-    if (this.winAnimationTick == 1.5*targetFrameRate) {
-      this.targetX += gridSize
+    if (this.winAnimationTick == 1.5*Spel.targetFrameRate) {
+      this.targetX += Spel.gridSize
     }
-    if (this.winAnimationTick >= 2.5*targetFrameRate) {
-      for (let exit of exits) {
+    if (this.winAnimationTick >= 2.5*Spel.targetFrameRate) {
+      for (let exit of Spel.exits) {
         exit.open = false
       }
       if (fuseStepsRemaining > 0) {
-        if (round(this.winAnimationTick-2.5*targetFrameRate) % 2 == 0) {
-          elecOrbs[0].nextFuse()
+        if (round(this.winAnimationTick-2.5*Spel.targetFrameRate) % 2 == 0) {
+          Spel.elecOrbs[0].nextFuse()
         }
       } else {
         explode()
@@ -975,8 +975,8 @@ class Plr {
   }
 
   beweeg() {
-    this.targetX = constrain(this.targetX,0,gridSize*gridWith-gridSize);
-    this.targetY = constrain(this.targetY,0,gridSize*gridHeight-gridSize);
+    this.targetX = constrain(this.targetX,0,Spel.gridSize*Spel.gridWith-Spel.gridSize);
+    this.targetY = constrain(this.targetY,0,Spel.gridSize*Spel.gridHeight-Spel.gridSize);
     this.targetY = snapToGrid(this.targetY);
     this.targetX = snapToGrid(this.targetX);
 
@@ -999,7 +999,7 @@ class Plr {
 
   collisionCheck() {
 
-    const allObjectArrays = [...objectArrays, [entrance]];
+    const allObjectArrays = [...Spel.objectArrays, [Spel.entrance]];
 
     for (const objectArray of allObjectArrays) {
       for (const obj of objectArray) {
@@ -1009,15 +1009,15 @@ class Plr {
       }
     }
 
-    for (let button of buttons) {
+    for (let button of Spel.buttons) {
       if (button.x == this.targetX && button.y == this.targetY) {
         button.pressed = true
       }
     }
 
-    for (let exit of exits) {
+    for (let exit of Spel.exits) {
       if (objectOverlapsCell(exit,this.targetX,this.targetY)) {
-        LEVELCOMPLETE = true
+        Spel.LEVELCOMPLETE = true
       }
     }
 
@@ -1026,26 +1026,26 @@ class Plr {
 
   hazardCheck() {
 
-    for (let orb of elecOrbs) {
+    for (let orb of Spel.elecOrbs) {
       if (orb.targetX == this.targetX && orb.targetY == this.targetY) {
-        GAMEOVER = true
+        Spel.GAMEOVER = true
       }
     }
-    for (let elec of elecs) {
+    for (let elec of Spel.elecs) {
       if (elec.x == this.targetX && elec.y == this.targetY) {
-        GAMEOVER = true
+        Spel.GAMEOVER = true
       }
     }
-    for (let obj of lasers) {
+    for (let obj of Spel.lasers) {
       if (obj.x == this.targetX && obj.y == this.targetY) {
-        GAMEOVER = true
+        Spel.GAMEOVER = true
       }
     }
 
-    for (const objectArray of objectArrays) {
+    for (const objectArray of Spel.objectArrays) {
       for (const obj of objectArray) {
         if (obj.canCollide && obj.layer == this.layer && objectOverlapsCell(obj, this.targetX, this.targetY)) {
-          GAMEOVER = true
+          Spel.GAMEOVER = true
         }
       }
     }
@@ -1063,13 +1063,13 @@ class Flashbang {
   }
 
   update() {
-    if (flashbangs.length > 1) {
-      flashbangs.splice(0,flashbangs.length-1)
+    if (Spel.flashbangs.length > 1) {
+      Spel.flashbangs.splice(0,Spel.flashbangs.length-1)
     }
 
-    let lastTick = this.time * targetFrameRate
+    let lastTick = this.time * Spel.targetFrameRate
     if (this.tick >= lastTick) {
-      flashbangs.splice(flashbangs.indexOf(this), 1);
+      Spel.flashbangs.splice(Spel.flashbangs.indexOf(this), 1);
       return
     }
 
@@ -1089,7 +1089,7 @@ class Flashbang {
   }
 
   getArray() {
-    return flashbangs
+    return Spel.flashbangs
   }
 }
 
@@ -1098,20 +1098,20 @@ class Countdown {
     this.x = width/2
     this.y = height/2
     this.transparency = 0
-    this.size = 600*gridScale
+    this.size = 600*Spel.gridScale
     this.number = number
   }
 
   update() {
     if (this.transparency >= 1) {
-      countdowns.splice(countdowns.indexOf(this),1)
+      Spel.countdowns.splice(Spel.countdowns.indexOf(this),1)
     }
 
-    if (countdowns.length > 1) {
-      countdowns.splice(0,countdowns.length-1)
+    if (Spel.countdowns.length > 1) {
+      Spel.countdowns.splice(0,Spel.countdowns.length-1)
     }
 
-    this.size += 5*gridScale
+    this.size += 5*Spel.gridScale
     this.transparency += 0.04
   }
 
@@ -1125,31 +1125,31 @@ class Countdown {
   }
 
   getArray() {
-    return countdowns
+    return Spel.countdowns
   }
 }
 
 class SmokeParticle {
   constructor(x,y) {
-    this.x = x + gridSize/2
-    this.xOffset = floor(random(-60,60))*gridScale
-    this.y = y + gridSize
+    this.x = x + Spel.gridSize/2
+    this.xOffset = floor(random(-60,60))*Spel.gridScale
+    this.y = y + Spel.gridSize
     this.rotation = floor(random(0,360))
     this.transparency = 0
     this.time = random(1,2.5)
     this.tick = 0
-    this.size = gridSize
-    this.lastTick = this.time * targetFrameRate
+    this.size = Spel.gridSize
+    this.lastTick = this.time * Spel.targetFrameRate
   }
 
   update() {
     if (this.tick >= this.lastTick) {
-      smokeParticles.splice(smokeParticles.indexOf(this), 1)
+      Spel.smokeParticles.splice(Spel.smokeParticles.indexOf(this), 1)
       return
     }
 
     this.tick++
-    this.y -= gridSize/20
+    this.y -= Spel.gridSize/20
   }
 
   teken() {
@@ -1182,7 +1182,7 @@ class SmokeParticle {
   }
 
   getArray() {
-    return smokeParticles
+    return Spel.smokeParticles
   }
 }
 
@@ -1199,7 +1199,7 @@ class ElecOrb {
   }
 
   update() {
-    if (LEVELCOMPLETE) {
+    if (Spel.LEVELCOMPLETE) {
       this.damping = 2
     } else {
       this.damping = 5
@@ -1213,7 +1213,7 @@ class ElecOrb {
     this.y += (this.targetY-this.y)/this.damping;
 
     if (frameCount % 6 == 0) {
-      if (this.spriteIndex == elecOrbSprites.length-1) {
+      if (this.spriteIndex == Spel.elecOrbSprites.length-1) {
         this.spriteIndex = 0
       } else {
         this.spriteIndex++
@@ -1222,36 +1222,36 @@ class ElecOrb {
   }
 
   teken() {
-    image(elecOrbSprites[this.spriteIndex],this.x,this.y,gridSize,gridSize)
+    image(Spel.elecOrbSprites[this.spriteIndex],this.x,this.y,Spel.gridSize,Spel.gridSize)
   }
 
   nextFuse() {
     if (!this.currentFuse) {
-      fuseAttachments[0].electrified = true
-      this.currentFuse = fuses[0]
+      Spel.fuseAttachments[0].electrified = true
+      this.currentFuse = Spel.fuses[0]
       this.targetX = this.currentFuse.x
       this.targetY = this.currentFuse.y
     }
     else {
       this.currentFuse.electrified = true
       this.currentFuse.updateElectricity()
-      this.currentFuse = fuses[fuses.indexOf(this.currentFuse)+1]
+      this.currentFuse = Spel.fuses[Spel.fuses.indexOf(this.currentFuse)+1]
       this.targetX = this.currentFuse.x
       this.targetY = this.currentFuse.y
     }
-    for (let obj of sensors) {
+    for (let obj of Spel.sensors) {
       if (obj.x == this.targetX && obj.y == this.targetY) {
-        if (!gameState.activeIds.includes(obj.id)) {
-          gameState.activeIds.push(obj.id)
+        if (!Spel.gameState.activeIds.includes(obj.id)) {
+          Spel.gameState.activeIds.push(obj.id)
         } else {
-          gameState.activeIds.splice(gameState.activeIds.indexOf(obj.id),1)
+          Spel.gameState.activeIds.splice(Spel.gameState.activeIds.indexOf(obj.id),1)
         }
       }
     }
   }
 
   getArray() {
-    return elecOrbs
+    return Spel.elecOrbs
   }
 }
 
@@ -1291,14 +1291,14 @@ class Electricity {
 
     push()
       imageMode(CENTER)
-      translate(this.x+gridSize/2,this.y+gridSize/2)
+      translate(this.x+Spel.gridSize/2,this.y+Spel.gridSize/2)
       rotate(this.rotation)
-      image(electricitySprites[shape],0,0,gridSize,gridSize)
+      image(Spel.electricitySprites[shape],0,0,Spel.gridSize,Spel.gridSize)
     pop()
   }
 
   getArray() {
-    return elecs
+    return Spel.elecs
   }
 }
 
@@ -1313,30 +1313,30 @@ class TileHighlight {
 
   update() {
     if (!this.parent) {
-      tileHighlights.splice(tileHighlights.indexOf(this),1)
+      Spel.tileHighlights.splice(Spel.tileHighlights.indexOf(this),1)
     }
 
     if (this.tick % 20 == 0) {
-      if (this.spriteIndex == tileHighlightSprites.length-1) {
+      if (this.spriteIndex == Spel.tileHighlightSprites.length-1) {
         this.spriteIndex = 0
       } else {
         this.spriteIndex++
       }
     }
 
-    if (tileHighlights.length > 1) {
-      this.spriteIndex = tileHighlights[0].spriteIndex
+    if (Spel.tileHighlights.length > 1) {
+      this.spriteIndex = Spel.tileHighlights[0].spriteIndex
     }
 
     this.tick++
   }
 
   teken() {
-    image(tileHighlightSprites[this.spriteIndex],this.x,this.y,gridSize,gridSize)
+    image(Spel.tileHighlightSprites[this.spriteIndex],this.x,this.y,Spel.gridSize,Spel.gridSize)
   }
 
   getArray() {
-    return tileHighlights
+    return Spel.tileHighlights
   }
 }
 
@@ -1405,18 +1405,18 @@ class TextButton {
   } 
 
   getArray() {
-    return textButtons
+    return Spel.textButtons
   }
 }
 
 class NextLevelButton extends TextButton {
   constructor(x,y) {
-    super(x,y,gridSize*6,gridSize*3)
+    super(x,y,Spel.gridSize*6,Spel.gridSize*3)
   }
 
   update() {
-    this.clickable = levels[level.currentLevel+1]
-    this.hidden = !LEVELCOMPLETE || LEVELEDITOR
+    this.clickable = Spel.levels[Spel.level.currentLevel+1]
+    this.hidden = !Spel.LEVELCOMPLETE || Spel.LEVELEDITOR
 
     super.update()
   }
@@ -1425,24 +1425,24 @@ class NextLevelButton extends TextButton {
 
     if (this.hidden) return
 
-    image(nextLevelButtonSprites[this.spriteIndex],this.x,this.y,this.width,this.height)
+    image(Spel.nextLevelButtonSprites[this.spriteIndex],this.x,this.y,this.width,this.height)
   }
 
   action() {
-    level.currentLevel++
-    loadLevel(level.currentLevel)
+    Spel.level.currentLevel++
+    loadLevel(Spel.level.currentLevel)
   }
 }
 
 class StartButton extends TextButton {
   constructor(x,y) {
-    super(x,y,gridSize*12.5,gridSize*3)
+    super(x,y,Spel.gridSize*12.5,Spel.gridSize*3)
     this.clickable = false
   }
 
   update() {
-    this.clickable = bombConnected
-    this.hidden = (MODE !== 1)
+    this.clickable = Spel.bombConnected
+    this.hidden = (Spel.MODE !== 1)
 
     super.update()
   }
@@ -1451,7 +1451,7 @@ class StartButton extends TextButton {
 
     if (this.hidden) return
 
-    image(startButtonSprites[this.spriteIndex],this.x,this.y,this.width,this.height)
+    image(Spel.startButtonSprites[this.spriteIndex],this.x,this.y,this.width,this.height)
   }
 
   action() {
@@ -1461,11 +1461,11 @@ class StartButton extends TextButton {
 
 class MenuStartButton extends TextButton {
   constructor(x,y) {
-    super(x,y,gridSize*6*1.5,gridSize*2*1.5)
+    super(x,y,Spel.gridSize*6*1.5,Spel.gridSize*2*1.5)
   }
 
   update() {
-    this.hidden = (MODE !== 0)
+    this.hidden = (Spel.MODE !== 0)
 
     super.update()
   }
@@ -1474,7 +1474,7 @@ class MenuStartButton extends TextButton {
 
     if (this.hidden) return
 
-    image(menuStartButtonSprites[this.spriteIndex],this.x,this.y,this.width,this.height)
+    image(Spel.menuStartButtonSprites[this.spriteIndex],this.x,this.y,this.width,this.height)
   }
 
   action() {
@@ -1485,11 +1485,11 @@ class MenuStartButton extends TextButton {
 
 class LevelSelectButton extends TextButton {
   constructor(x,y) {
-    super(x,y,gridSize*6*1.5,gridSize*2*1.5)
+    super(x,y,Spel.gridSize*6*1.5,Spel.gridSize*2*1.5)
   }
 
   update() {
-    this.hidden = (MODE !== 0)
+    this.hidden = (Spel.MODE !== 0)
 
     super.update()
   }
@@ -1498,7 +1498,7 @@ class LevelSelectButton extends TextButton {
 
     if (this.hidden) return
 
-    image(levelSelectButtonSprites[this.spriteIndex],this.x,this.y,this.width,this.height)
+    image(Spel.levelSelectButtonSprites[this.spriteIndex],this.x,this.y,this.width,this.height)
   }
 
   action() {
@@ -1508,11 +1508,11 @@ class LevelSelectButton extends TextButton {
 
 class MenuButton extends TextButton {
   constructor(x,y) {
-    super(x,y,gridSize*6,gridSize*1.5)
+    super(x,y,Spel.gridSize*6,Spel.gridSize*1.5)
   }
 
   update() {
-    this.hidden = (MODE == 0 || MODE == "LEVELSELECT")
+    this.hidden = (Spel.MODE == 0 || Spel.MODE == "LEVELSELECT")
 
     super.update()
   }
@@ -1521,7 +1521,7 @@ class MenuButton extends TextButton {
 
     if (this.hidden) return
 
-    image(menuButtonSprites[this.spriteIndex],this.x,this.y,this.width,this.height)
+    image(Spel.menuButtonSprites[this.spriteIndex],this.x,this.y,this.width,this.height)
   }
 
   action() {
@@ -1531,11 +1531,11 @@ class MenuButton extends TextButton {
 
 class BackButton extends TextButton {
   constructor(x,y) {
-    super(x,y,gridSize*6,gridSize*1.5)
+    super(x,y,Spel.gridSize*6,Spel.gridSize*1.5)
   }
 
   update() {
-    this.hidden = (MODE !== "LEVELSELECT")
+    this.hidden = (Spel.MODE !== "LEVELSELECT")
 
     super.update()
   }
@@ -1544,7 +1544,7 @@ class BackButton extends TextButton {
 
     if (this.hidden) return
 
-    image(backButtonSprites[this.spriteIndex],this.x,this.y,this.width,this.height)
+    image(Spel.backButtonSprites[this.spriteIndex],this.x,this.y,this.width,this.height)
   }
 
   action() {
@@ -1554,12 +1554,12 @@ class BackButton extends TextButton {
 
 class LevelButton extends TextButton {
   constructor(x,y,lvl) {
-    super(x,y,gridSize*5*1.2,gridSize*3.5*1.2)
+    super(x,y,Spel.gridSize*5*1.2,Spel.gridSize*3.5*1.2)
     this.level = lvl
   }
 
   update() {
-    this.hidden = (MODE !== "LEVELSELECT")
+    this.hidden = (Spel.MODE !== "LEVELSELECT")
 
     super.update()
   }
@@ -1568,7 +1568,7 @@ class LevelButton extends TextButton {
 
     if (this.hidden) return
 
-    image(levelButtonSprites[this.spriteIndex], this.x,this.y,this.width,this.height)
+    image(Spel.levelButtonSprites[this.spriteIndex], this.x,this.y,this.width,this.height)
 
     let digits = this.level.toString();
     let spacing = 50
@@ -1576,7 +1576,7 @@ class LevelButton extends TextButton {
 
     for (let a = 0; a < digits.length; a++) {
       let digit = parseInt(digits[a]);
-      image(numberSprites[digit],startX + a*spacing,this.y,this.width,this.height);
+      image(Spel.numberSprites[digit],startX + a*spacing,this.y,this.width,this.height);
     }
   }
 
@@ -1587,11 +1587,11 @@ class LevelButton extends TextButton {
 
 class QuestionMarkButton extends TextButton {
   constructor(x,y) {
-    super(x,y,gridSize*1.25,gridSize*1.25)
+    super(x,y,Spel.gridSize*1.25,Spel.gridSize*1.25)
   }
 
   update() {
-    this.hidden = (MODE !== "LEVELSELECT")
+    this.hidden = (Spel.MODE !== "LEVELSELECT")
 
     super.update()
   }
@@ -1600,22 +1600,22 @@ class QuestionMarkButton extends TextButton {
 
     if (this.hidden) return
 
-    image(questionMarkSprites[this.spriteIndex], this.x,this.y,this.width,this.height)
+    image(Spel.questionMarkSprites[this.spriteIndex], this.x,this.y,this.width,this.height)
 
   }
 
   action() {
-    openEditor(levels[0])
+    openEditor(Spel.levels[0])
   }
 }
 
 class LevelEditorButton extends TextButton {
   constructor(x,y) {
-    super(x,y,gridSize*6*1.5,gridSize*2*1.5)
+    super(x,y,Spel.gridSize*6*1.5,Spel.gridSize*2*1.5)
   }
 
   update() {
-    this.hidden = (MODE !== 0)
+    this.hidden = (Spel.MODE !== 0)
 
     super.update()
   }
@@ -1624,7 +1624,7 @@ class LevelEditorButton extends TextButton {
 
     if (this.hidden) return
 
-    image(levelEditorButtonSprites[this.spriteIndex], this.x,this.y,this.width,this.height)
+    image(Spel.levelEditorButtonSprites[this.spriteIndex], this.x,this.y,this.width,this.height)
 
   }
 
@@ -1633,97 +1633,132 @@ class LevelEditorButton extends TextButton {
   }
 }
 
-const targetFrameRate = 60
-
-var plr;
-var entrance;
-
-const gridSize = 32;
-const gridScale = gridSize/40
-const gridWith = 28;
-const gridHeight = 16;
-
-var keyBaseCooldown = 0.03
-var keyCooldown = 0
-
-var MODE = 0
-var GAMEOVER = false
-var LEVELCOMPLETE = false
-var LEVELEDITOR = false
-
-var bombConnected = false
-
-var selectedObject = null;
-var currentObject = null;
-var moves = 0
-var level = {
-  currentLevel: 0,
-  wireLimit: 99,
-  wireInterval: 2,
-  name: "Untitled",
+class Spel {
+  static targetFrameRate = 60
+  static plr = null
+  static entrance = null
+  static gridSize = 32
+  static gridScale = Spel.gridSize / 40
+  static gridWith = 28
+  static gridHeight = 16
+  static keyBaseCooldown = 0.03
+  static keyCooldown = 0
+  static MODE = 0
+  static GAMEOVER = false
+  static LEVELCOMPLETE = false
+  static LEVELEDITOR = false
+  static bombConnected = false
+  static fuseSelected = false
+  static selectedObject = null
+  static currentObject = null
+  static moves = 0
+  static level = {
+    currentLevel: 0,
+    wireLimit: 99,
+    wireInterval: 2,
+    name: "Untitled",
+  }
+  static gameState = {
+    activeIds: [],
+    movesBeforeInterval: Spel.level.wireInterval,
+  }
+  static gameStates = []
+  static currentLayer = 2
+  static maxLayer = 3
+  static shakeIntensity = 0
+  static buildOrientation = 'top'
+  static buildId = 0
+  static buildNormallyActive = false
+  static obstructions = []
+  static fuses = []
+  static bombs = []
+  static tiles = []
+  static fuseAttachments = []
+  static flashbangs = []
+  static countdowns = []
+  static doors = []
+  static smokeParticles = []
+  static elecOrbs = []
+  static elecs = []
+  static tileHighlights = []
+  static exits = []
+  static buttons = []
+  static textButtons = []
+  static switches = []
+  static laserCannons = []
+  static lasers = []
+  static sensors = []
+  static objects = [Bomb, Button, Door, Exit, FuseAttachment, LaserCannon, Obstruction, Sensor, Switch, Tile]
+  static objectArrays = []
+  static debug = false
+  static levels = []
+  static dynamiteSprites = []
+  static elecOrbSprites = []
+  static electricitySprites = []
+  static tileHighlightSprites = []
+  static doorSprites = []
+  static entranceSprites = []
+  static exitSprites = []
+  static buttonSprites = []
+  static nextLevelButtonSprites = []
+  static startButtonSprites = []
+  static tileSprites = []
+  static obstructionSprites = []
+  static menuStartButtonSprites = []
+  static levelSelectButtonSprites = []
+  static backButtonSprites = []
+  static menuButtonSprites = []
+  static levelButtonSprites = []
+  static numberSprites = []
+  static questionMarkSprites = []
+  static levelEditorButtonSprites = []
+  static mp3 = null
+  static wireSprites = null
+  static arrowPNG = null
+  static grayscaleArrowPNG = null
+  static canvas = null
+  static widthOffset = 0
+  static heightOffset = 0
+  static nextLevelButton = null
+  static startButton = null
+  static menuStartButton = null
+  static levelSelectButton = null
+  static levelEditorButton = null
+  static menuButton = null
+  static backButton = null
+  static questionMarkButton = null
+  static fps = 0
+  static fuse = null
+  static selectedDeleteObject = null
+  static explosionTick = 0
+  static editorSave = null
+  static playtesting = false
+  static activeField = null
+  static editorMessage = ""
+  static editorMessageSetAt = 0
+  static editorMessageDuration = 0
+  static placementHint = ""
+  static placementHintSetAt = 0
+  static placementHintDuration = 2000
+  static tooltipInterval = 15000
+  static tooltipIndex = 0
+  static tooltipShownAt = 0
+  static editorTooltips = [
+    "TIP: Drag a .json file onto the game to load a level.",
+    "TIP: Press [TAB] to cycle between these faster!",
+    "TIP: Hold [SPACE] to show only the layer you're working on!",
+    "TIP: Dont be afraid to close the editor at any time, your progress will be saved!",
+    "TIP: Liking the game so far? Great! That means a good grade for me! :)",
+    "TIP: When drawing a fuse, try testing out the pathfinding by clicking an empty cell and seeing if the fuse can reach it!",
+    "FUN FACT: This was originally gonna be a 2D platformer, but I found another game and got inspired to make this instead.",
+    "TIP: Try changing the Name, Wire limit and Interval of the level!",
+    "FUN FACT: This editor was only going to be for me to make levels for the game, but I thought why not make it a feature!?",
+    "IMPORTANT: Blowing up the room is required! (There's no actual reason)",
+  ]
+  static previewLayer = 2
+  static confirmNewUntil = 0
 }
-var gameState = {
-  activeIds: [],
-  movesBeforeInterval: level.wireInterval,
-}
-var gameStates = []
-var currentLayer = 2
-var maxLayer = 3
-var shakeIntensity = 0
 
-var buildOrientation = 'top'
-var buildId = 0
-var buildNormallyActive = false
-
-var obstructions = []
-var fuses = []
-var bombs = []
-var tiles = []
-var fuseAttachments = []
-var flashbangs = []
-var countdowns = []
-var doors = []
-var smokeParticles = []
-var elecOrbs = []
-var elecs = []
-var tileHighlights = []
-var exits = []
-var buttons = []
-var textButtons = []
-var switches = []
-var laserCannons = []
-var lasers = []
-var sensors = []
-const objects = [Bomb, Button, Door, Exit, FuseAttachment, LaserCannon, Obstruction, Sensor, Switch, Tile]
-const objectArrays = []
-
-var debug = false
-
-var levels = []
-var dynamiteSprites = []
-var elecOrbSprites = []
-var electricitySprites = []
-var tileHighlightSprites = []
-var doorSprites = []
-var entranceSprites = []
-var exitSprites = []
-var buttonSprites = []
-var nextLevelButtonSprites = []
-var startButtonSprites = []
-var tileSprites = []
-var obstructionSprites = []
-var menuStartButtonSprites = []
-var levelSelectButtonSprites = []
-var backButtonSprites = []
-var menuButtonSprites = []
-var levelButtonSprites = []
-var numberSprites = []
-var questionMarkSprites = []
-var levelEditorButtonSprites = []
-var mp3
-var wireSprites
-var arrowPNG
-var grayscaleArrowPNG
 
 function preload() {
   let children
@@ -1731,124 +1766,124 @@ function preload() {
   children = 5
   for (var a=0;a<children;a++) {
     var json = loadJSON('JS/spelAssets/levels/' + a + '.json')
-    levels.push(json)
+    Spel.levels.push(json)
   }
 
   children = 7
   for (var a=0;a<children;a++) {
     var png = loadImage('JS/spelAssets/sprites/dynamite/' + a + '.png')
-    dynamiteSprites.push(png)
+    Spel.dynamiteSprites.push(png)
   }
 
   children = 3
   for (var a=0;a<children;a++) {
     var png = loadImage('JS/spelAssets/sprites/elecOrb/' + a + '.png')
-    elecOrbSprites.push(png)
+    Spel.elecOrbSprites.push(png)
   }
 
   children = 4
   for (var a=0;a<children;a++) {
     var png = loadImage('JS/spelAssets/sprites/tileHighlight/' + a + '.png')
-    tileHighlightSprites.push(png)
+    Spel.tileHighlightSprites.push(png)
   }
 
   children = 8
   for (var a=0;a<children;a++) {
     var png = loadImage('JS/spelAssets/sprites/door/' + a + '.png')
-    doorSprites.push(png)
+    Spel.doorSprites.push(png)
   }
 
   children = 8
   for (var a=0;a<children;a++) {
     var png = loadImage('JS/spelAssets/sprites/entrance/' + a + '.png')
-    entranceSprites.push(png)
+    Spel.entranceSprites.push(png)
   }
 
   children = 8
   for (var a=0;a<children;a++) {
     var png = loadImage('JS/spelAssets/sprites/exit/' + a + '.png')
-    exitSprites.push(png)
+    Spel.exitSprites.push(png)
   }
 
   children = 2
   for (var a=0;a<children;a++) {
     var png = loadImage('JS/spelAssets/sprites/button/' + a + '.png')
-    buttonSprites.push(png)
+    Spel.buttonSprites.push(png)
   }
 
   children = 4
   for (var a=0;a<children;a++) {
     var png = loadImage('JS/spelAssets/sprites/nextLevelButton/' + a + '.png')
-    nextLevelButtonSprites.push(png)
+    Spel.nextLevelButtonSprites.push(png)
   }
 
   children = 4
   for (var a=0;a<children;a++) {
     var png = loadImage('JS/spelAssets/sprites/startButton/' + a + '.png')
-    startButtonSprites.push(png)
+    Spel.startButtonSprites.push(png)
   }
 
   children = 3
   for (var a=0;a<children;a++) {
     var png = loadImage('JS/spelAssets/sprites/menuStartButton/' + a + '.png')
-    menuStartButtonSprites.push(png)
+    Spel.menuStartButtonSprites.push(png)
   }
 
   children = 3
   for (var a=0;a<children;a++) {
     var png = loadImage('JS/spelAssets/sprites/levelSelectButton/' + a + '.png')
-    levelSelectButtonSprites.push(png)
+    Spel.levelSelectButtonSprites.push(png)
   }
 
   children = 2
   for (var a=0;a<children;a++) {
     var png = loadImage('JS/spelAssets/sprites/tile/' + a + '.png')
-    tileSprites.push(png)
+    Spel.tileSprites.push(png)
   }
 
   children = 1
   for (var a=0;a<children;a++) {
     var png = loadImage('JS/spelAssets/sprites/obstruction/' + a + '.png')
-    obstructionSprites.push(png)
+    Spel.obstructionSprites.push(png)
   }
 
   children = 3
   for (var a=0;a<children;a++) {
     var png = loadImage('JS/spelAssets/sprites/backButton/' + a + '.png')
-    backButtonSprites.push(png)
+    Spel.backButtonSprites.push(png)
   }
 
   children = 3
   for (var a=0;a<children;a++) {
     var png = loadImage('JS/spelAssets/sprites/menuButton/' + a + '.png')
-    menuButtonSprites.push(png)
+    Spel.menuButtonSprites.push(png)
   }
 
   children = 3
   for (var a=0;a<children;a++) {
     var png = loadImage('JS/spelAssets/sprites/levelButton/' + a + '.png')
-    levelButtonSprites.push(png)
+    Spel.levelButtonSprites.push(png)
   }
 
   children = 10
   for (var a=0;a<children;a++) {
     var png = loadImage('JS/spelAssets/sprites/numbers/' + a + '.png')
-    numberSprites.push(png)
+    Spel.numberSprites.push(png)
   }
 
   children = 3
   for (var a=0;a<children;a++) {
     var png = loadImage('JS/spelAssets/sprites/questionMarkButton/' + a + '.png')
-    questionMarkSprites.push(png)
+    Spel.questionMarkSprites.push(png)
   }
 
   children = 3
   for (var a=0;a<children;a++) {
     var png = loadImage('JS/spelAssets/sprites/levelEditorButton/' + a + '.png')
-    levelEditorButtonSprites.push(png)
+    Spel.levelEditorButtonSprites.push(png)
   }
 
-  electricitySprites = {
+  Spel.electricitySprites = {
     "0": loadImage('JS/spelAssets/sprites/electricity/0.png'),
     "0-corner": loadImage('JS/spelAssets/sprites/electricity/0-corner.png'),
     "1": loadImage('JS/spelAssets/sprites/electricity/1.png'),
@@ -1859,7 +1894,7 @@ function preload() {
     "3-corner": loadImage('JS/spelAssets/sprites/electricity/3-corner.png'),
   }
 
-  wireSprites = {
+  Spel.wireSprites = {
     "horizontal": loadImage('JS/spelAssets/sprites/wire/horizontal.png'),
     "vertical": loadImage('JS/spelAssets/sprites/wire/vertical.png'),
     "top-left": loadImage('JS/spelAssets/sprites/wire/top-left.png'),
@@ -1882,46 +1917,46 @@ function preload() {
     "bottom-end-charged": loadImage('JS/spelAssets/sprites/wire/bottom-end-charged.png'),
   }
 
-  arrowPNG = loadImage('JS/spelAssets/arrow.png')
+  Spel.arrowPNG = loadImage('JS/spelAssets/arrow.png')
 
-  mp3 = loadSound('JS/spelAssets/sounds/Claire de lune.mp3')
+  Spel.mp3 = loadSound('JS/spelAssets/sounds/Claire de lune.mp3')
 }
 
 function setup() {
-  canvas = createCanvas(gridWith*gridSize+230*gridScale,gridHeight*gridSize+300*gridScale);
-  grayscaleArrowPNG = arrowPNG.get()
-  grayscaleArrowPNG.filter(GRAY)
-  widthOffset = 230*gridScale/2
-  heightOffset = 300*gridScale/2-gridSize
-  canvas.parent('processing');
+  Spel.canvas = createCanvas(Spel.gridWith*Spel.gridSize+230*Spel.gridScale,Spel.gridHeight*Spel.gridSize+300*Spel.gridScale);
+  Spel.grayscaleArrowPNG = Spel.arrowPNG.get()
+  Spel.grayscaleArrowPNG.filter(GRAY)
+  Spel.widthOffset = 230*Spel.gridScale/2
+  Spel.heightOffset = 300*Spel.gridScale/2-Spel.gridSize
+  Spel.canvas.parent('processing');
   textFont("Courier");
   textSize(40);
   noStroke();
   colorMode(RGB,255,255,255,1)
-  frameRate(targetFrameRate)
+  frameRate(Spel.targetFrameRate)
   noSmooth();
   angleMode(DEGREES)
 
-  for (let obj of objects) {
+  for (let obj of Spel.objects) {
     obj = new obj()
-    objectArrays.push(obj.getArray())
+    Spel.objectArrays.push(obj.getArray())
   }
 
-  plr = new Plr(0,0)
-  entrance = new Entrance()
-  nextLevelButton = new NextLevelButton(width/2,height/2+80*gridScale)
-  startButton = new StartButton(width-gridSize*8,height-gridSize*2.5)
-  menuStartButton = new MenuStartButton(width/2-gridSize*4*1.5,height/2+gridSize)
-  levelSelectButton = new LevelSelectButton(width/2+gridSize*4*1.5,height/2+gridSize)
-  levelEditorButton = new LevelEditorButton(width/2,height/2+gridSize*5)
-  menuButton = new MenuButton(width-gridSize*3.5,gridSize*1.25)
-  backButton = new BackButton(gridSize*3.5,gridSize*1.25)
-  questionMarkButton = new QuestionMarkButton(width-gridSize*0.75,height-gridSize*0.75)
-  textButtons.push(nextLevelButton, startButton, menuStartButton, levelSelectButton, menuButton, backButton, questionMarkButton, levelEditorButton)
+  Spel.plr = new Plr(0,0)
+  Spel.entrance = new Entrance()
+  Spel.nextLevelButton = new NextLevelButton(width/2,height/2+40*Spel.gridScale)
+  Spel.startButton = new StartButton(width-Spel.gridSize*8,height-Spel.gridSize*2.5)
+  Spel.menuStartButton = new MenuStartButton(width/2-Spel.gridSize*4*1.5,height/2+Spel.gridSize)
+  Spel.levelSelectButton = new LevelSelectButton(width/2+Spel.gridSize*4*1.5,height/2+Spel.gridSize)
+  Spel.levelEditorButton = new LevelEditorButton(width/2,height/2+Spel.gridSize*5)
+  Spel.menuButton = new MenuButton(width-Spel.gridSize*3.5,Spel.gridSize*1.25)
+  Spel.backButton = new BackButton(Spel.gridSize*3.5,Spel.gridSize*1.25)
+  Spel.questionMarkButton = new QuestionMarkButton(width-Spel.gridSize*0.75,height-Spel.gridSize*0.75)
+  Spel.textButtons.push(Spel.nextLevelButton, Spel.startButton, Spel.menuStartButton, Spel.levelSelectButton, Spel.menuButton, Spel.backButton, Spel.questionMarkButton, Spel.levelEditorButton)
   let xAmount = 4
   let yAmount = 3
-  let buttonWidth = gridSize*5*1.2
-  let buttonHeight = gridSize*3.5*1.2
+  let buttonWidth = Spel.gridSize*5*1.2
+  let buttonHeight = Spel.gridSize*3.5*1.2
   let xSpacing = 50
   let ySpacing = 50
   let lvl = 1
@@ -1929,31 +1964,31 @@ function setup() {
     let y = a*buttonHeight+(height/2-yAmount*buttonHeight/2+buttonHeight/2-ySpacing*(yAmount-1)/2) + (a*ySpacing)
     for (var b=0;b<xAmount;b++) {
       let x = b*buttonWidth+(width/2-xAmount*buttonWidth/2+buttonWidth/2-xSpacing*(xAmount-1)/2) + (b*xSpacing)
-      levelButton = new LevelButton(x,y,lvl)
-      textButtons.push(levelButton)
+      const levelButton = new LevelButton(x,y,lvl)
+      Spel.textButtons.push(levelButton)
       lvl += 1
     }
   }
 
   setupEditor()
 
+  SetMode(0)
 }
 
-let fps = 0
 function draw() {
-  fps = round(frameRate())
+  Spel.fps = round(frameRate())
 
-  if (MODE == 0) {
+  if (Spel.MODE == 0) {
     menu()
-  } else if (MODE == "LEVELSELECT") {
+  } else if (Spel.MODE == "LEVELSELECT") {
     levelSelect()
-  } else if (MODE == 3 || MODE == 4) {
+  } else if (Spel.MODE == 3 || Spel.MODE == 4) {
     editorLoop()
-  } else if (MODE == 1 || MODE == 2) {
+  } else if (Spel.MODE == 1 || Spel.MODE == 2) {
     gameLoop()
   }
 
-  for (let textButton of textButtons) {
+  for (let textButton of Spel.textButtons) {
     textButton.update()
     textButton.teken()
   }
@@ -1968,15 +2003,15 @@ function menu() {
   background(57, 52, 72)
 
   for (var a=0;a<3;a++) {
-    let smokeParticle = new SmokeParticle(random(0,width),height-75*gridScale)
-    smokeParticles.push(smokeParticle)
+    let smokeParticle = new SmokeParticle(random(0,width),height-75*Spel.gridScale)
+    Spel.smokeParticles.push(smokeParticle)
   }
 
-  for (let particle of [...smokeParticles]) {
+  for (let particle of [...Spel.smokeParticles]) {
     particle.update()
   }
 
-  for (let particle of smokeParticles) {
+  for (let particle of Spel.smokeParticles) {
     particle.teken()
   }
 
@@ -1984,32 +2019,32 @@ function menu() {
   let yOffset = sin(frameCount)*10
   push()
     fill(0,0,0)
-    rect(0,0,width,75*gridScale)
-    rect(0,height,width,-75*gridScale)
+    rect(0,0,width,75*Spel.gridScale)
+    rect(0,height,width,-75*Spel.gridScale)
     translate(xOffset,yOffset)
     textAlign(CENTER,CENTER)
     textStyle(BOLD)
-    textSize(125*gridScale)
-    text("[ESCAPE PROTOCOL]",width/2+7,250*gridScale+7)
+    textSize(125*Spel.gridScale)
+    text("[ESCAPE PROTOCOL]",width/2+7,250*Spel.gridScale+7)
     stroke(0,0,0)
     strokeWeight(7)
     fill(255,255,255)
-    textSize(125*gridScale)
-    text("[ESCAPE PROTOCOL]",width/2,250*gridScale)
+    textSize(125*Spel.gridScale)
+    text("[ESCAPE PROTOCOL]",width/2,250*Spel.gridScale)
   pop()
 
 }
 
 function drawAll() {
   push()
-  let xOffset = floor(random(-shakeIntensity,shakeIntensity+1))*gridScale
-  let yOffset = floor(random(-shakeIntensity,shakeIntensity+1))*gridScale
+  let xOffset = floor(random(-Spel.shakeIntensity,Spel.shakeIntensity+1))*Spel.gridScale
+  let yOffset = floor(random(-Spel.shakeIntensity,Spel.shakeIntensity+1))*Spel.gridScale
   translate(xOffset,yOffset)
 
   fill(28,23,30)
-  rect(0,0,gridWith*gridSize,gridHeight*gridSize)
+  rect(0,0,Spel.gridWith*Spel.gridSize,Spel.gridHeight*Spel.gridSize)
 
-  const allObjectArrays = [fuses, elecOrbs, ...objectArrays, [entrance], lasers];
+  const allObjectArrays = [Spel.fuses, Spel.elecOrbs, ...Spel.objectArrays, [Spel.entrance], Spel.lasers];
   for (const objectArray of allObjectArrays) {
     for (const obj of [...objectArray]) {
       if (obj.update) {
@@ -2017,28 +2052,28 @@ function drawAll() {
       }
     }
   }
-  for (let elec of [...elecs]) {
+  for (let elec of [...Spel.elecs]) {
     elec.update()
   }
-  for (let tileHighlight of [...tileHighlights]) {
+  for (let tileHighlight of [...Spel.tileHighlights]) {
     tileHighlight.update()
   }
-  for (let smokeParticle of [...smokeParticles]) {
+  for (let smokeParticle of [...Spel.smokeParticles]) {
     smokeParticle.update()
   }
 
-  lasers.splice(0,lasers.length)
-  for (let obj of laserCannons) {
+  Spel.lasers.splice(0,Spel.lasers.length)
+  for (let obj of Spel.laserCannons) {
     obj.updateBeam()
   }
 
-  if ((MODE == 4 || MODE == 3) && keyIsDown(32) && !activeField) {
+  if ((Spel.MODE == 4 || Spel.MODE == 3) && keyIsDown(32) && !Spel.activeField) {
     let layer
-    if (MODE == 4) {
-      layer = currentLayer
+    if (Spel.MODE == 4) {
+      layer = Spel.currentLayer
     }
     else {
-      layer = currentObject ? currentObject.layer : previewLayer
+      layer = Spel.currentObject ? Spel.currentObject.layer : Spel.previewLayer
     }
     for (const objectArray of allObjectArrays) {
       for (const obj of objectArray) {
@@ -2049,7 +2084,7 @@ function drawAll() {
     }
   }
   else {
-    for (var a=0;a<maxLayer;a++) {
+    for (var a=0;a<Spel.maxLayer;a++) {
       let layer = a
       for (const objectArray of allObjectArrays) {
         for (const obj of objectArray) {
@@ -2061,54 +2096,54 @@ function drawAll() {
     }
   }
 
-  if (MODE == 1 && fuses.length == 0 && fuseAttachments.length > 0) {
+  if (Spel.MODE == 1 && Spel.fuses.length == 0 && Spel.fuseAttachments.length > 0) {
     let yOffset = sin(frameCount*2)*5
     push()
       imageMode(CENTER)
-      translate(fuseAttachments[0].x+gridSize/2,fuseAttachments[0].y+yOffset-gridSize)
+      translate(Spel.fuseAttachments[0].x+Spel.gridSize/2,Spel.fuseAttachments[0].y+yOffset-Spel.gridSize)
       rotate(-90)
-      image(arrowPNG,0,0,gridSize,gridSize)
+      image(Spel.arrowPNG,0,0,Spel.gridSize,Spel.gridSize)
     pop()
   }
 
-  if (MODE == 1 && bombs.length > 0 && !bombConnected) {
+  if (Spel.MODE == 1 && Spel.bombs.length > 0 && !Spel.bombConnected) {
     let yOffset = sin(frameCount*2)*5
     push()
       imageMode(CENTER)
-      tint(255,fuses.length == 0 && fuseAttachments.length > 0 ? 1 : 0.5)
-      translate(bombs[0].x+gridSize/2,bombs[0].y+yOffset-gridSize)
+      tint(255,Spel.fuses.length == 0 && Spel.fuseAttachments.length > 0 ? 1 : 0.5)
+      translate(Spel.bombs[0].x+Spel.gridSize/2,Spel.bombs[0].y+yOffset-Spel.gridSize)
       rotate(-90)
-      image(grayscaleArrowPNG,0,0,gridSize,gridSize)
+      image(Spel.grayscaleArrowPNG,0,0,Spel.gridSize,Spel.gridSize)
     pop()
   }
 
-  plr.teken()
+  Spel.plr.teken()
   fill(5,10,15)
-  rect(gridSize*gridWith,0,gridSize*2,gridSize*gridHeight)
+  rect(Spel.gridSize*Spel.gridWith,0,Spel.gridSize*2,Spel.gridSize*Spel.gridHeight)
 
-  for (let smokeParticle of smokeParticles) {
+  for (let smokeParticle of Spel.smokeParticles) {
     smokeParticle.teken()
   }
   pop()
 }
 
 function gameLoop() {
-  keyCooldown -= 1/targetFrameRate
-  if (shakeIntensity > 0) {
-    shakeIntensity -= 0.15
+  Spel.keyCooldown -= 1/Spel.targetFrameRate
+  if (Spel.shakeIntensity > 0) {
+    Spel.shakeIntensity -= 0.15
   } else {
-    shakeIntensity = 0
+    Spel.shakeIntensity = 0
   }
 
   background(5,10,15)
 
   push()
-    translate(widthOffset,heightOffset)
-    if (MODE == 1) {
-      gameState.movesBeforeInterval = level.wireInterval
+    translate(Spel.widthOffset,Spel.heightOffset)
+    if (Spel.MODE == 1) {
+      Spel.gameState.movesBeforeInterval = Spel.level.wireInterval
       tekenLoop()
     }
-    if (MODE == 2) {
+    if (Spel.MODE == 2) {
       playerLoop()
       drawAll()
     }
@@ -2117,148 +2152,150 @@ function gameLoop() {
   drawHoveredObjectHighlight()
 
   push();
-  let gridScale = gridSize/40
-  translate(0, heightOffset-5*gridScale)
+  let gridScale = Spel.gridSize/40
+  translate(0, Spel.heightOffset-5*gridScale)
 
-  gridScale = gridSize/40*1.25
-  if (MODE == 2) {
-    if (moves > 0) {
+  gridScale = Spel.gridSize/40*1.25
+  if (Spel.MODE == 2) {
+    if (Spel.moves > 0) {
     fill(255,255,255)
     }
     else {
       fill(255,0,0)
     }
     textSize(75*gridScale)
-    text(moves, 10*gridScale, gridHeight*gridSize + 75*gridScale);
+    text(Spel.moves, 10*gridScale, Spel.gridHeight*Spel.gridSize + 75*gridScale);
     textSize(40*gridScale)
-    text("Moves Left", String(moves).length * 50*gridScale + 15*gridScale, gridHeight*gridSize + 75*gridScale);
+    text("Moves Left", String(Spel.moves).length * 50*gridScale + 15*gridScale, Spel.gridHeight*Spel.gridSize + 75*gridScale);
   }
 
-  if (MODE == 1) {
-    if (level.wireLimit - fuses.length > 0) {
+  if (Spel.MODE == 1) {
+    if (Spel.level.wireLimit - Spel.fuses.length > 0) {
     fill(255,255,0)
     }
     else {
       fill(255,150,0)
     }
     textSize(75*gridScale)
-    text(level.wireLimit - fuses.length, 10*gridScale, gridHeight*gridSize + 75*gridScale);
+    text(Spel.level.wireLimit - Spel.fuses.length, 10*gridScale, Spel.gridHeight*Spel.gridSize + 75*gridScale);
     textSize(40*gridScale)
-    text("Wire Left", String(level.wireLimit - fuses.length).length * 50*gridScale + 15*gridScale, gridHeight*gridSize + 75*gridScale);
+    text("Wire Left", String(Spel.level.wireLimit - Spel.fuses.length).length * 50*gridScale + 15*gridScale, Spel.gridHeight*Spel.gridSize + 75*gridScale);
   }
 
-  if (MODE == 1 || MODE == 2) {
+  if (Spel.MODE == 1 || Spel.MODE == 2) {
     fill(255,255,100)
     textSize(40*gridScale)
-    text(gameState.movesBeforeInterval, 15*gridScale, gridHeight*gridSize + 125*gridScale);
+    text(Spel.gameState.movesBeforeInterval, 15*gridScale, Spel.gridHeight*Spel.gridSize + 125*gridScale);
     textSize(30*gridScale)
-    text("Moves Before Elec. Moves", String(gameState.movesBeforeInterval).length * 30*gridScale + 20*gridScale, gridHeight*gridSize + 125*gridScale);
+    text("Moves Before Elec. Moves", String(Spel.gameState.movesBeforeInterval).length * 30*gridScale + 20*gridScale, Spel.gridHeight*Spel.gridSize + 125*gridScale);
   }
 
-  translate(0,-(heightOffset-5*gridScale))
+  translate(0,-(Spel.heightOffset-5*gridScale))
   drawLevelTitle(gridScale)
 
-  if (LEVELCOMPLETE) {
+  if (Spel.GAMEOVER) {
     push()
-    textAlign(CENTER,CENTER)
-    stroke(0,0,0)
-    strokeWeight(6)
-    fill(255,255,255)
-    textSize(75*gridScale)
-    textStyle(BOLD)
-    text("Level Complete!",width/2,height/2-90*gridScale)
-    pop()
-  }
-
-  if (GAMEOVER) {
-    push()
-    textAlign(CENTER,CENTER)
-    stroke(0,0,0)
-    strokeWeight(6)
-    fill(255,255,255)
-    textSize(125*gridScale)
-    textStyle(BOLD)
-    text("You Died!",width/2,height/2-55*gridScale)
-    textSize(50*gridScale)
-    textStyle(NORMAL)
-    text("Press [R] to Restart",width/2,height/2+15*gridScale)
-    text("Press [Z] to Undo",width/2,height/2+65*gridScale)
+      let xOffset = floor(random(-Spel.shakeIntensity,Spel.shakeIntensity+1))*Spel.gridScale/10
+      let yOffset = floor(random(-Spel.shakeIntensity,Spel.shakeIntensity+1))*Spel.gridScale/10
+      translate(xOffset,yOffset)
+      textAlign(CENTER,CENTER)
+      stroke(0,0,0)
+      strokeWeight(6)
+      fill(255,100,100)
+      textSize(125*gridScale)
+      textStyle(BOLD)
+      text("You Died!",width/2,height/2-55*gridScale)
+      textSize(50*gridScale)
+      textStyle(NORMAL)
+      text("Press [R] to Restart",width/2,height/2+15*gridScale)
+      text("Press [Z] to Undo",width/2,height/2+65*gridScale)
     pop()
   }
 
   pop();
 
-  if (countdowns.length > 0) {
-    const countdown = countdowns[countdowns.length-1]
+  if (Spel.countdowns.length > 0 && !Spel.LEVELCOMPLETE) {
+    const countdown = Spel.countdowns[Spel.countdowns.length-1]
     countdown.update()
     countdown.teken()
   }
 
-  if (flashbangs.length > 0) {
-    const flashbang = flashbangs[flashbangs.length-1]
+  if (Spel.flashbangs.length > 0) {
+    const flashbang = Spel.flashbangs[Spel.flashbangs.length-1]
     if (flashbang.update()) {
       flashbang.teken()
     }
   }
 
-  if (debug) {
+  if (Spel.LEVELCOMPLETE) {
+    push()
+      textAlign(CENTER,CENTER)
+      stroke(0,0,0)
+      strokeWeight(6)
+      fill(255,255,255)
+      textSize(75*gridScale)
+      textStyle(BOLD)
+      text("Level Complete!",width/2,height/2-90*gridScale)
+    pop()
+  }
+
+  if (Spel.debug) {
     push()
       fill(255,255,255)
       textSize(20*gridScale)
-      text("FPS: " + fps,width-100*gridScale,height-10*gridScale)
+      text("FPS: " + Spel.fps,width-100*gridScale,height-10*gridScale)
     pop()
   }
 
 }
 
-function drawLevelTitle(scale = gridSize/40*1.25) {
+function drawLevelTitle(scale = Spel.gridSize/40*1.25) {
   push()
     fill(255,255,255)
     textSize(50*scale)
     textStyle(BOLD)
-    if (level.currentLevel == 0) {
-      text(level.name,10*scale,55*scale)
+    if (Spel.level.currentLevel == 0) {
+      text(Spel.level.name,10*scale,55*scale)
     } else {
-      text(level.currentLevel + " - " + level.name,10*scale,55*scale)
+      text(Spel.level.currentLevel + " - " + Spel.level.name,10*scale,55*scale)
     }
   pop()
 }
 
 function playerLoop() {
 
-  if (!(LEVELCOMPLETE || GAMEOVER)) {
-    if (moves == 0) {
-      plr.anchored = true
+  if (!(Spel.LEVELCOMPLETE || Spel.GAMEOVER)) {
+    if (Spel.moves == 0) {
+      Spel.plr.anchored = true
       explode()
     }
     else {
-      plr.anchored = false
+      Spel.plr.anchored = false
     }
-    plr.beweeg()
-  } else if (LEVELCOMPLETE) {
-    plr.anchored = true
-    plr.winAnimation()
+    Spel.plr.beweeg()
+  } else if (Spel.LEVELCOMPLETE) {
+    Spel.plr.anchored = true
+    Spel.plr.winAnimation()
   } else {
-    plr.anchored = true
-    plr.beweeg()
-    if (moves == 0) {
+    Spel.plr.anchored = true
+    Spel.plr.beweeg()
+    if (Spel.moves == 0) {
       explode()
     }
   }
 }
 
-var fuse;
 function updateBombConnected() {
-  bombConnected = fuses.length > 0 && bombs.length > 0 &&
-    fuses[fuses.length-1].x == bombs[0].x && fuses[fuses.length-1].y == bombs[0].y
+  Spel.bombConnected = Spel.fuses.length > 0 && Spel.bombs.length > 0 &&
+    Spel.fuses[Spel.fuses.length-1].x == Spel.bombs[0].x && Spel.fuses[Spel.fuses.length-1].y == Spel.bombs[0].y
 }
 
 function tekenLoop() {
-  plr.hidden = true
-  plr.anchored = true
+  Spel.plr.hidden = true
+  Spel.plr.anchored = true
 
-  const cellX = snapToGrid(mouseX-widthOffset)
-  const cellY = snapToGrid(mouseY-heightOffset)
+  const cellX = snapToGrid(mouseX-Spel.widthOffset)
+  const cellY = snapToGrid(mouseY-Spel.heightOffset)
   const leftPressed = mouseIsPressed === true && mouseButton === LEFT
 
   updateBombConnected()
@@ -2266,14 +2303,14 @@ function tekenLoop() {
     return drawAll()
   }
 
-  if (!fuse) {
-    fuse = new Fuse
+  if (!Spel.fuse) {
+    Spel.fuse = new Fuse
   }
 
-  fuse.x = cellX
-  fuse.y = cellY
+  Spel.fuse.x = cellX
+  Spel.fuse.y = cellY
 
-  fuse = updateFusePlacement(fuse,cellX,cellY,leftPressed)
+  Spel.fuse = updateFusePlacement(Spel.fuse,cellX,cellY,leftPressed)
 
   updateBombConnected()
 
@@ -2281,130 +2318,130 @@ function tekenLoop() {
 
   if (mouseIsPressed === true && mouseButton === LEFT) { 
     fill(255,255,255,0.25)
-    ellipse(mouseX-widthOffset,mouseY-heightOffset,gridSize)
+    ellipse(mouseX-Spel.widthOffset,mouseY-Spel.heightOffset,Spel.gridSize)
   }
-  else if (fuses.length > 0 && fuses[fuses.length-1].x == cellX && fuses[fuses.length-1].y == cellY) {
+  else if (Spel.fuses.length > 0 && Spel.fuses[Spel.fuses.length-1].x == cellX && Spel.fuses[Spel.fuses.length-1].y == cellY) {
     fill(255,255,255,0.25)
-    ellipse(cellX+gridSize/2,cellY+gridSize/2,gridSize)
+    ellipse(cellX+Spel.gridSize/2,cellY+Spel.gridSize/2,Spel.gridSize)
   }
-  else if (fuses.length == 0 && fuseAttachments[0] && fuseAttachments[0].x == cellX && fuseAttachments[0].y == cellY) {
+  else if (Spel.fuses.length == 0 && Spel.fuseAttachments[0] && Spel.fuseAttachments[0].x == cellX && Spel.fuseAttachments[0].y == cellY) {
     fill(255,255,255,0.25)
-    ellipse(cellX+gridSize/2,cellY+gridSize/2,gridSize)
+    ellipse(cellX+Spel.gridSize/2,cellY+Spel.gridSize/2,Spel.gridSize)
   }
 }
 
 function buildLoop() {
-  plr.anchored = true
-  plr.hidden = true
+  Spel.plr.anchored = true
+  Spel.plr.hidden = true
 
-  const cellX = snapToGrid(mouseX-widthOffset)
-  const cellY = snapToGrid(mouseY-heightOffset)
+  const cellX = snapToGrid(mouseX-Spel.widthOffset)
+  const cellY = snapToGrid(mouseY-Spel.heightOffset)
 
-  if (!selectedObject) {
-    selectedObject = objects[0]
+  if (!Spel.selectedObject) {
+    Spel.selectedObject = Spel.objects[0]
   }
-  if (!currentObject || currentObject.constructor.name !== selectedObject.name) {
-    currentObject = new selectedObject()
-  }
-
-  currentObject.x = cellX
-  currentObject.y = cellY
-  if (currentObject.orientation) {
-    currentObject.orientation = buildOrientation
-  }
-  if (currentObject.id !== undefined) {
-    currentObject.id = buildId
-  }
-  if (currentObject.normallyActive !== undefined) {
-    currentObject.normallyActive = buildNormallyActive
+  if (!Spel.currentObject || Spel.currentObject.constructor.name !== Spel.selectedObject.name) {
+    Spel.currentObject = new Spel.selectedObject()
   }
 
-  if (selectedObject == Door) {
-    if (currentObject.orientation == 'left' || currentObject.orientation == 'right') {
-      currentObject.width = gridSize
-      currentObject.height = gridSize*3
+  Spel.currentObject.x = cellX
+  Spel.currentObject.y = cellY
+  if (Spel.currentObject.orientation) {
+    Spel.currentObject.orientation = Spel.buildOrientation
+  }
+  if (Spel.currentObject.id !== undefined) {
+    Spel.currentObject.id = Spel.buildId
+  }
+  if (Spel.currentObject.normallyActive !== undefined) {
+    Spel.currentObject.normallyActive = Spel.buildNormallyActive
+  }
+
+  if (Spel.selectedObject == Door) {
+    if (Spel.currentObject.orientation == 'left' || Spel.currentObject.orientation == 'right') {
+      Spel.currentObject.width = Spel.gridSize
+      Spel.currentObject.height = Spel.gridSize*3
     } else {
-      currentObject.width = gridSize*3
-      currentObject.height = gridSize
+      Spel.currentObject.width = Spel.gridSize*3
+      Spel.currentObject.height = Spel.gridSize
     }
   }
 
-  previewLayer = currentObject.layer
+  Spel.previewLayer = Spel.currentObject.layer
 
-  const hasSinglePlacementLimit = selectedObject == Bomb || selectedObject == FuseAttachment || selectedObject == Exit
-  if (!validPosition(currentObject)) {
+  const hasSinglePlacementLimit = Spel.selectedObject == Bomb || Spel.selectedObject == FuseAttachment || Spel.selectedObject == Exit
+  if (!validPosition(Spel.currentObject)) {
     return drawAll()
   }
 
-  if (selectedObject == Exit && currentObject.x !== gridSize*(gridWith-1)) {
+  if (Spel.selectedObject == Exit && Spel.currentObject.x !== Spel.gridSize*(Spel.gridWith-1)) {
     if (mouseIsPressed === true && mouseButton === LEFT) {
       showPlacementHint("Exit can only be placed in the right column.")
     }
-    currentObject.getArray().push(currentObject)
+    Spel.currentObject.getArray().push(Spel.currentObject)
     drawAll()
-    currentObject.getArray().splice(currentObject.getArray().indexOf(currentObject),1)
+    Spel.currentObject.getArray().splice(Spel.currentObject.getArray().indexOf(Spel.currentObject),1)
     return
   }
 
-  if (selectedObject == FuseAttachment && !currentObject.hasWallBehind()) {
+  if (Spel.selectedObject == FuseAttachment && !Spel.currentObject.hasWallBehind()) {
     if (mouseIsPressed === true && mouseButton === LEFT) {
       showPlacementHint("Place the FuseAttachment against a wall, facing away from it.")
     }
-    currentObject.getArray().push(currentObject)
+    Spel.currentObject.getArray().push(Spel.currentObject)
     drawAll()
-    currentObject.getArray().splice(currentObject.getArray().indexOf(currentObject),1)
+    Spel.currentObject.getArray().splice(Spel.currentObject.getArray().indexOf(Spel.currentObject),1)
     return
   }
 
   if (mouseIsPressed === true && mouseButton === LEFT &&
-      hasSinglePlacementLimit && currentObject.getArray().length > 0) {
-    showPlacementHint("Only one " + selectedObject.name + " can be placed.")
-    currentObject.getArray().push(currentObject)
+      hasSinglePlacementLimit && Spel.currentObject.getArray().length > 0) {
+    showPlacementHint("Only one " + Spel.selectedObject.name + " can be placed.")
+    Spel.currentObject.getArray().push(Spel.currentObject)
     drawAll()
-    currentObject.getArray().splice(currentObject.getArray().indexOf(currentObject),1)
+    Spel.currentObject.getArray().splice(Spel.currentObject.getArray().indexOf(Spel.currentObject),1)
     return
   }
 
   if (mouseIsPressed === true && mouseButton === LEFT) {
-    if (selectedObject == Bomb || selectedObject == FuseAttachment || selectedObject == Exit) {
-      if (currentObject.getArray().length == 0) {
-        currentObject.getArray().push(currentObject)
-        currentObject = null
+    if (Spel.selectedObject == Bomb || Spel.selectedObject == FuseAttachment || Spel.selectedObject == Exit) {
+      if (Spel.currentObject.getArray().length == 0) {
+        Spel.currentObject.getArray().push(Spel.currentObject)
+        Spel.currentObject = null
       }
     } else {
-      currentObject.getArray().push(currentObject)
-      currentObject = null
+      Spel.currentObject.getArray().push(Spel.currentObject)
+      Spel.currentObject = null
     }
   }
 
-  if (currentObject) {
-    currentObject.getArray().push(currentObject)
+  if (Spel.currentObject) {
+    Spel.currentObject.getArray().push(Spel.currentObject)
   }
   drawAll()
-  if (currentObject) {
-    currentObject.getArray().splice(currentObject.getArray().indexOf(currentObject),1)
+  if (Spel.currentObject) {
+    Spel.currentObject.getArray().splice(Spel.currentObject.getArray().indexOf(Spel.currentObject),1)
   }
 
-  if (!currentObject) {
-    currentObject = new selectedObject()
+  if (!Spel.currentObject) {
+    Spel.currentObject = new Spel.selectedObject()
   }
 }
 
 function deleteLoop() {
-  plr.anchored = true
-  plr.hidden = true
+  Spel.plr.anchored = true
+  Spel.plr.hidden = true
 
-  const cellX = snapToGrid(mouseX-widthOffset)
-  const cellY = snapToGrid(mouseY-heightOffset)
+  const cellX = snapToGrid(mouseX-Spel.widthOffset)
+  const cellY = snapToGrid(mouseY-Spel.heightOffset)
 
   if (!mouseIsPressed || mouseButton !== LEFT || outOfBounds(cellX,cellY)) {
     return
   }
 
-  for (const objectArray of objectArrays) {
+  for (const objectArray of Spel.objectArrays) {
     for (let a=0; a < objectArray.length; a++) {
       const object = objectArray[a]
-      if (object.layer == currentLayer && objectOverlapsCell(object,cellX,cellY)) {
+      if (object.layer == Spel.currentLayer && objectOverlapsCell(object,cellX,cellY)) {
         objectArray.splice(a, 1)
         return
       }
@@ -2413,22 +2450,22 @@ function deleteLoop() {
 }
 
 function objectOverlapsCell(obj, cellX, cellY) {
-  let objHeight = obj.height ?? gridSize
-  let objWidth = obj.width ?? gridSize
-  for (let a = 0; a < objHeight / gridSize; a++) {
+  let objHeight = obj.height ?? Spel.gridSize
+  let objWidth = obj.width ?? Spel.gridSize
+  for (let a = 0; a < objHeight / Spel.gridSize; a++) {
     let objectY
     if (obj.targetY !== undefined) {
-      objectY = obj.targetY + a*gridSize;
+      objectY = obj.targetY + a*Spel.gridSize;
     } else {
-      objectY = obj.y + a*gridSize;
+      objectY = obj.y + a*Spel.gridSize;
     }
 
-    for (let b = 0; b < objWidth / gridSize; b++) {
+    for (let b = 0; b < objWidth / Spel.gridSize; b++) {
       let objectX
       if (obj.targetX !== undefined) {
-        objectX = obj.targetX + b*gridSize;
+        objectX = obj.targetX + b*Spel.gridSize;
       } else {
-        objectX = obj.x + b*gridSize;
+        objectX = obj.x + b*Spel.gridSize;
       }
 
       if (objectX == cellX && objectY == cellY) {
@@ -2440,44 +2477,43 @@ function objectOverlapsCell(obj, cellX, cellY) {
   return false;
 }
 
-var selectedDeleteObject = null
 function drawHoveredObjectHighlight() {
-  selectedDeleteObject = null
+  Spel.selectedDeleteObject = null
 
-  const cellX = snapToGrid(mouseX-widthOffset)
-  const cellY = snapToGrid(mouseY-heightOffset)
+  const cellX = snapToGrid(mouseX-Spel.widthOffset)
+  const cellY = snapToGrid(mouseY-Spel.heightOffset)
   if (outOfBounds(cellX,cellY)) {
     return
   }
 
-  if (MODE == 4) {
+  if (Spel.MODE == 4) {
 
-    for (const objectArray of objectArrays) {
+    for (const objectArray of Spel.objectArrays) {
       for (const object of objectArray) {
-        if (object.layer == currentLayer && objectOverlapsCell(object,cellX,cellY)) {
-          selectedDeleteObject = object
+        if (object.layer == Spel.currentLayer && objectOverlapsCell(object,cellX,cellY)) {
+          Spel.selectedDeleteObject = object
           push()
           noFill()
           stroke(255, 75, 100)
-          strokeWeight(3*gridScale)
-          rect(object.x+widthOffset + 1.5*gridScale, object.y+heightOffset + 1.5*gridScale, object.width - 3*gridScale, object.height - 3*gridScale)
+          strokeWeight(3*Spel.gridScale)
+          rect(object.x+Spel.widthOffset + 1.5*Spel.gridScale, object.y+Spel.heightOffset + 1.5*Spel.gridScale, object.width - 3*Spel.gridScale, object.height - 3*Spel.gridScale)
           pop()
         }
       }
     }
   }
 
-  if (MODE == 3) {
-    if (!currentObject) {
+  if (Spel.MODE == 3) {
+    if (!Spel.currentObject) {
       return
     }
 
-    if (currentObject.x === cellX && currentObject.y === cellY && validPosition(currentObject)) {
+    if (Spel.currentObject.x === cellX && Spel.currentObject.y === cellY && validPosition(Spel.currentObject)) {
       push()
       noFill()
       stroke(0, 150, 255)
-      strokeWeight(3*gridScale)
-      rect(currentObject.x+widthOffset + 1.5*gridScale, currentObject.y+heightOffset + 1.5*gridScale, currentObject.width - 3*gridScale, currentObject.height - 3*gridScale)
+      strokeWeight(3*Spel.gridScale)
+      rect(Spel.currentObject.x+Spel.widthOffset + 1.5*Spel.gridScale, Spel.currentObject.y+Spel.heightOffset + 1.5*Spel.gridScale, Spel.currentObject.width - 3*Spel.gridScale, Spel.currentObject.height - 3*Spel.gridScale)
       pop()
       return
     }
@@ -2487,24 +2523,24 @@ function drawHoveredObjectHighlight() {
 
 function loadLevel(lvl) {
 
-  const json = levels[lvl]
+  const json = Spel.levels[lvl]
   if (!json) {
     return console.warn("failed to load level " + lvl + " :(")
   }
 
-  level.currentLevel = lvl
+  Spel.level.currentLevel = lvl
   applyLevelData(json)
 
   SetMode(1)
 }
 
 function snapToGrid(value) {
-  snappedValue = floor(value / gridSize) * gridSize
+  const snappedValue = floor(value / Spel.gridSize) * Spel.gridSize
   return snappedValue
 }
 
 function outOfBounds(x,y) {
-  if (x >= (gridSize*gridWith) || x <= -gridSize || y >= (gridSize*gridHeight) || y <= -gridSize) {
+  if (x >= (Spel.gridSize*Spel.gridWith) || x <= -Spel.gridSize || y >= (Spel.gridSize*Spel.gridHeight) || y <= -Spel.gridSize) {
     return true
   }
   else {
@@ -2514,10 +2550,10 @@ function outOfBounds(x,y) {
 
 function validPosition(obj,objArrays,collisionChecks) {
 
-  for (let a = 0; a < obj.height / gridSize; a++) {
-    const objY = obj.y + a * gridSize;
-    for (let b = 0; b < obj.width / gridSize; b++) {
-      const objX = obj.x + b * gridSize;
+  for (let a = 0; a < obj.height / Spel.gridSize; a++) {
+    const objY = obj.y + a * Spel.gridSize;
+    for (let b = 0; b < obj.width / Spel.gridSize; b++) {
+      const objX = obj.x + b * Spel.gridSize;
 
       if (outOfBounds(objX,objY)) {
         return false
@@ -2525,7 +2561,7 @@ function validPosition(obj,objArrays,collisionChecks) {
     }
   }
 
-  let allObjectArrays = [...objectArrays, [entrance]]
+  let allObjectArrays = [...Spel.objectArrays, [Spel.entrance]]
   if (objArrays) {
     allObjectArrays = objArrays
   }
@@ -2554,125 +2590,135 @@ function validPosition(obj,objArrays,collisionChecks) {
 }
 
 function saveGameState() {
-  gameStates.push({
-    activeIds: [...gameState.activeIds],
-    movesBeforeInterval: gameState.movesBeforeInterval,
-    playerPos: {x: plr.targetX, y: plr.targetY},
-    playerFacing: plr.facing,
-    fuseStates: fuses.map(fuse => ({electrified: fuse.electrified})),
-    fuseAttachmentStates: fuseAttachments.map(fuse => ({electrified: fuse.electrified})),
-    bombStates: bombs.map(bomb => ({spriteIndex: bomb.spriteIndex})),
-    buttonStates: buttons.map(button => ({pressed: button.pressed})),
-    elecOrbStates: elecOrbs.map(orb => ({
-      currentFuseIndex: fuses.indexOf(orb.currentFuse),
+  Spel.gameStates.push({
+    activeIds: [...Spel.gameState.activeIds],
+    movesBeforeInterval: Spel.gameState.movesBeforeInterval,
+    playerPos: {x: Spel.plr.targetX, y: Spel.plr.targetY},
+    playerFacing: Spel.plr.facing,
+    fuseStates: Spel.fuses.map(fuse => ({electrified: fuse.electrified})),
+    fuseAttachmentStates: Spel.fuseAttachments.map(fuse => ({electrified: fuse.electrified})),
+    bombStates: Spel.bombs.map(bomb => ({spriteIndex: bomb.spriteIndex})),
+    buttonStates: Spel.buttons.map(button => ({pressed: button.pressed})),
+    elecOrbStates: Spel.elecOrbs.map(orb => ({
+      currentFuseIndex: Spel.fuses.indexOf(orb.currentFuse),
       targetX: orb.targetX,
       targetY: orb.targetY,
     })),
-    moves,
+    moves: Spel.moves,
   })
 }
 
 function tick() {
-  if (moves <= 0 || fuses.length == 0) {
+  if (Spel.moves <= 0 || Spel.fuses.length == 0) {
     return
   }
 
-  gameState.movesBeforeInterval--
-  if (gameState.movesBeforeInterval == 0) {
-    elecOrbs[0].nextFuse()
-    lasers.splice(0,lasers.length)
-    for (let obj of laserCannons) {
+  Spel.gameState.movesBeforeInterval--
+  if (Spel.gameState.movesBeforeInterval == 0) {
+    Spel.elecOrbs[0].nextFuse()
+    Spel.lasers.splice(0,Spel.lasers.length)
+    for (let obj of Spel.laserCannons) {
       obj.updateBeam()
     }
-    gameState.movesBeforeInterval = level.wireInterval
+    Spel.gameState.movesBeforeInterval = Spel.level.wireInterval
   }
 
-  moves--
+  Spel.moves--
 
   saveGameState()
 
-  if (moves > 0 && moves <= 5) {
-    let countdown = new Countdown(moves)
-    countdowns.push(countdown)
+  if (Spel.moves > 0 && Spel.moves <= 5) {
+    let countdown = new Countdown(Spel.moves)
+    Spel.countdowns.push(countdown)
   }
 }
 
-let explosionTick = 0
 function explode() {
-  if (bombs[0].spriteIndex == dynamiteSprites.length-1) {
-    if (explosionTick % 3 == 0) {
-      let particle = new SmokeParticle(bombs[0].x,bombs[0].y)
-      smokeParticles.push(particle)
+  if (Spel.bombs[0].spriteIndex == Spel.dynamiteSprites.length-1) {
+    if (Spel.explosionTick % 3 == 0) {
+      let particle = new SmokeParticle(Spel.bombs[0].x,Spel.bombs[0].y)
+      Spel.smokeParticles.push(particle)
     }
-    explosionTick++
+    Spel.explosionTick++
     return false
   }
 
-  if (explosionTick % 6 == 0) {
-    if (bombs[0].spriteIndex == dynamiteSprites.length-2) {
-      bombs[0].spriteIndex++
-      explosionTick = 0
-      elecOrbs.splice(0,elecOrbs.length)
+  if (Spel.explosionTick % 6 == 0) {
+    if (Spel.bombs[0].spriteIndex == Spel.dynamiteSprites.length-2) {
+      Spel.bombs[0].spriteIndex++
+      Spel.explosionTick = 0
+      Spel.elecOrbs.splice(0,Spel.elecOrbs.length)
       let flashbang = new Flashbang()
-      flashbangs.push(flashbang)
-      shakeIntensity = 30
-      if (!LEVELCOMPLETE) {
-        GAMEOVER = true
+      Spel.flashbangs.push(flashbang)
+      Spel.shakeIntensity = 30
+      if (!Spel.LEVELCOMPLETE) {
+        Spel.GAMEOVER = true
       } else {
-        plr.hidden = true
+        Spel.plr.hidden = true
       }
       return true
     }
-    bombs[0].spriteIndex++
+    Spel.bombs[0].spriteIndex++
   }
-  explosionTick++
+  Spel.explosionTick++
   return false
 }
 
 function SetMode(mode) {
-  activeField = null
-  if (LEVELEDITOR && (mode === 0 || mode === "LEVELSELECT")) {
+  Spel.activeField = null
+  if (Spel.LEVELEDITOR && (mode === 0 || mode === "LEVELSELECT")) {
     closeEditor()
   }
 
-  shakeIntensity = 0
-  flashbangs.splice(0,flashbangs.length)
-  countdowns.splice(0,countdowns.length)
-  smokeParticles.splice(0,smokeParticles.length)
-  elecOrbs.splice(0,elecOrbs.length)
-  elecs.splice(0,elecs.length)
-  tileHighlights.splice(0,tileHighlights.length)
-  for (let obj of sensors) {
+  Spel.shakeIntensity = 0
+  Spel.flashbangs.splice(0,Spel.flashbangs.length)
+  Spel.countdowns.splice(0,Spel.countdowns.length)
+  Spel.smokeParticles.splice(0,Spel.smokeParticles.length)
+  Spel.elecOrbs.splice(0,Spel.elecOrbs.length)
+  Spel.elecs.splice(0,Spel.elecs.length)
+  Spel.tileHighlights.splice(0,Spel.tileHighlights.length)
+  for (let obj of Spel.sensors) {
     obj.activated = false
   }
-  bombConnected = false
-  LEVELCOMPLETE = false
-  GAMEOVER = false
-  gameState.activeIds = []
-  plr.hidden = true
-  plr.anchored = true
-  for (let fuse of fuses) {
+  Spel.bombConnected = false
+  Spel.LEVELCOMPLETE = false
+  Spel.GAMEOVER = false
+  Spel.gameState.activeIds = []
+  Spel.plr.hidden = true
+  Spel.plr.anchored = true
+  for (let fuse of Spel.fuses) {
     fuse.electrified = false
   }
-  for (let bomb of bombs) {
+  for (let bomb of Spel.bombs) {
     bomb.spriteIndex = 0
   }
-  for (let button of buttons) {
+  for (let button of Spel.buttons) {
     button.pressed = false
   }
 
 
   if (mode == 2) {
-    let elecOrb = new ElecOrb(fuseAttachments[0].x,fuseAttachments[0].y)
-    elecOrbs.push(elecOrb)
-    explosionTick = 0
-    gameState.movesBeforeInterval = level.wireInterval
-    moves = fuses.length*level.wireInterval
-    plr.spawn()
-    gameStates.splice(0,gameStates.length)
+    let elecOrb = new ElecOrb(Spel.fuseAttachments[0].x,Spel.fuseAttachments[0].y)
+    Spel.elecOrbs.push(elecOrb)
+    Spel.explosionTick = 0
+    Spel.gameState.movesBeforeInterval = Spel.level.wireInterval
+    Spel.moves = Spel.fuses.length*Spel.level.wireInterval
+    Spel.plr.spawn()
+    Spel.gameStates.splice(0,Spel.gameStates.length)
     saveGameState()
   }
-  MODE = mode
+  if (mode == 0) {
+    for (let a=0;a<2.5*Spel.targetFrameRate;a++) {
+      for (let b=0;b<3;b++) {
+      let smokeParticle = new SmokeParticle(random(0,width),height-75*Spel.gridScale)
+      Spel.smokeParticles.push(smokeParticle)
+      }
+      for (let obj of Spel.smokeParticles) {
+        obj.update()
+      }
+    }
+  }
+  Spel.MODE = mode
 
   draw()
 }
@@ -2691,69 +2737,69 @@ function changeOrientation(value) {
 }
 
 function undo() {
-  if (MODE !== 2 || gameStates.length < 2) {
+  if (Spel.MODE !== 2 || Spel.gameStates.length < 2) {
     return
   }
-  shakeIntensity = 0
-  flashbangs.splice(0,flashbangs.length)
-  countdowns.splice(0,countdowns.length)
-  smokeParticles.splice(0,smokeParticles.length)
-  plr.hidden = false
-  plr.winAnimationTick = 0
-  gameStates.pop()
-  const previousState = gameStates[gameStates.length-1]
-  gameState.activeIds = [...previousState.activeIds]
-  gameState.movesBeforeInterval = previousState.movesBeforeInterval
+  Spel.shakeIntensity = 0
+  Spel.flashbangs.splice(0,Spel.flashbangs.length)
+  Spel.countdowns.splice(0,Spel.countdowns.length)
+  Spel.smokeParticles.splice(0,Spel.smokeParticles.length)
+  Spel.plr.hidden = false
+  Spel.plr.winAnimationTick = 0
+  Spel.gameStates.pop()
+  const previousState = Spel.gameStates[Spel.gameStates.length-1]
+  Spel.gameState.activeIds = [...previousState.activeIds]
+  Spel.gameState.movesBeforeInterval = previousState.movesBeforeInterval
   previousState.fuseStates.forEach((state, index) => {
-    fuses[index].electrified = state.electrified
+    Spel.fuses[index].electrified = state.electrified
   })
   previousState.fuseAttachmentStates.forEach((state, index) => {
-    fuseAttachments[index].electrified = state.electrified
+    Spel.fuseAttachments[index].electrified = state.electrified
   })
   previousState.bombStates.forEach((state, index) => {
-    bombs[index].spriteIndex = state.spriteIndex
+    Spel.bombs[index].spriteIndex = state.spriteIndex
   })
   previousState.buttonStates.forEach((state, index) => {
-    buttons[index].pressed = state.pressed
+    Spel.buttons[index].pressed = state.pressed
   })
   previousState.elecOrbStates.forEach((state, index) => {
-    let orb = elecOrbs[index]
+    let orb = Spel.elecOrbs[index]
     if (!orb) {
-      orb = new ElecOrb(bombs[0].x,bombs[0].y)
-      elecOrbs.push(orb)
+      orb = new ElecOrb(Spel.bombs[0].x,Spel.bombs[0].y)
+      Spel.elecOrbs.push(orb)
     }
-    orb.currentFuse = state.currentFuseIndex < 0 ? undefined : fuses[state.currentFuseIndex]
+    orb.currentFuse = state.currentFuseIndex < 0 ? undefined : Spel.fuses[state.currentFuseIndex]
     orb.targetX = state.targetX
     orb.targetY = state.targetY
-    if (LEVELCOMPLETE) {
+    if (Spel.LEVELCOMPLETE) {
       orb.x = orb.targetX
       orb.y = orb.targetY
     }
   })
-  elecs.splice(0,elecs.length)
-  let fuse = fuses[fuses.indexOf(elecOrbs[0].currentFuse)]
+  Spel.elecs.splice(0,Spel.elecs.length)
+  let fuse = Spel.fuses[Spel.fuses.indexOf(Spel.elecOrbs[0].currentFuse)]
   if (fuse) {
     fuse.electrified = true
   }
-  for (let fuse of [...fuseAttachments,...fuses]) {
+  for (let fuse of [...Spel.fuseAttachments,...Spel.fuses]) {
     if (fuse.electrified) {
       fuse.findShape()
-      elecs.push(new Electricity(fuse,fuse.shape))
+      Spel.elecs.push(new Electricity(fuse,fuse.shape))
     }
   }
-  lasers.splice(0,lasers.length)
-  for (let laserCannon of laserCannons) {
+  Spel.lasers.splice(0,Spel.lasers.length)
+  for (let laserCannon of Spel.laserCannons) {
     laserCannon.updateBeam()
   }
-  moves = previousState.moves
-  plr.previousX = previousState.playerPos.x
-  plr.previousY = previousState.playerPos.y
-  plr.targetX = previousState.playerPos.x
-  plr.targetY = previousState.playerPos.y
-  plr.facing = previousState.playerFacing
+  Spel.moves = previousState.moves
+  Spel.plr.previousX = previousState.playerPos.x
+  Spel.plr.previousY = previousState.playerPos.y
+  Spel.plr.targetX = previousState.playerPos.x
+  Spel.plr.targetY = previousState.playerPos.y
+  Spel.plr.facing = previousState.playerFacing
 
-  LEVELCOMPLETE = false
-  GAMEOVER = false
+  Spel.LEVELCOMPLETE = false
+  Spel.GAMEOVER = false
 }
 
 function keyPressed(event) {
@@ -2762,110 +2808,82 @@ function keyPressed(event) {
   if (key === ' ' || key === 'Tab' || key === 'Backspace' || keyCode == '37' || keyCode == '38' || keyCode == '39' || keyCode == '40') {
     event.preventDefault();
   }
-  if (!plr) {
+  if (!Spel.plr) {
     return
   }
 
-  if (activeField) {
-    activeField.type(key)
+  if (Spel.activeField) {
+    Spel.activeField.type(key)
     return
   }
 
-  if (MODE == 3 || MODE == 4) {
+  if (Spel.MODE == 3 || Spel.MODE == 4) {
     editorKeyPressed()
     return
   }
 
-  if (playtesting && (key == 'v' || key == 'b')) {
+  if (Spel.playtesting && (key == 'v' || key == 'b')) {
     stopPlaytest(key == 'v' ? 3 : 4)
     return
   }
 
-  if (key == 'Enter' && bombConnected && MODE == 1) {
+  if (key == 'Enter' && Spel.bombConnected && Spel.MODE == 1) {
     SetMode(2)
   }
-  if (key == 'r' && MODE == 2) {
+  if (key == 'r' && Spel.MODE == 2) {
     SetMode(1)
   }
 
-  if (key == 'z' && MODE == 2) {
-    if (keyCooldown > 0) {
+  if (key == 'z' && Spel.MODE == 2) {
+    if (Spel.keyCooldown > 0) {
       return
     }
-    keyCooldown = keyBaseCooldown
+    Spel.keyCooldown = Spel.keyBaseCooldown
     undo()
     return
   }
 
-  if (keyCooldown > 0 || plr.anchored || plr.hidden) {
+  if (Spel.keyCooldown > 0 || Spel.plr.anchored || Spel.plr.hidden) {
     return
   }
 
-    keyCooldown = keyBaseCooldown
-    if (event.code == 'Space' && MODE == 2) {
+    Spel.keyCooldown = Spel.keyBaseCooldown
+    if (event.code == 'Space' && Spel.MODE == 2) {
       tick()
     }
     if (key == 'e') {
-      plr.interact()
+      Spel.plr.interact()
     }
     if (key == 'w' || keyCode == '38') {
-      plr.facing = 'top'
-      plr.targetY += -gridSize
+      Spel.plr.facing = 'top'
+      Spel.plr.targetY += -Spel.gridSize
     }
     if (key == 'a' || keyCode == '37') {
-      plr.facing = 'left'
-      plr.targetX += -gridSize
+      Spel.plr.facing = 'left'
+      Spel.plr.targetX += -Spel.gridSize
     }
     if (key == 's' || keyCode == '40') {
-      plr.facing = 'bottom'
-      plr.targetY += gridSize
+      Spel.plr.facing = 'bottom'
+      Spel.plr.targetY += Spel.gridSize
     }
     if (key == 'd' || keyCode == '39') {
-      plr.facing = 'right'
-      plr.targetX += gridSize
+      Spel.plr.facing = 'right'
+      Spel.plr.targetX += Spel.gridSize
     }
 
 }
 
 // ============================================================
-//  LEVEL EDITOR -- Gegenereerd door Claude en nog verder aangepast door mij
+//  LEVEL EDITOR -- Gegenereerd door Copilot en nog verder aangepast door mij
 //  "Create a fletched out level editor using my current level editor and let players load in, edit and save their levels."
 // ============================================================
-
-let editorSave = null
-let playtesting = false
-let activeField = null
-let editorMessage = ""
-let editorMessageSetAt = 0
-let editorMessageDuration = 0
-let placementHint = ""
-let placementHintSetAt = 0
-const placementHintDuration = 2000
-const tooltipInterval = 15000
-let tooltipIndex = 0
-let tooltipShownAt = 0
-
-const editorTooltips = [
-  "TIP: Drag a .json file onto the game to load a level.",
-  "TIP: Press [TAB] to cycle between these faster!",
-  "TIP: Hold [SPACE] to show only the layer you're working on!",
-  "TIP: Dont be afraid to close the editor at any time, your progress will be saved!",
-  "TIP: Liking the game so far? Great! That means a good grade for me! :)",
-  "TIP: When drawing a fuse, try testing out the pathfinding by clicking an empty cell and seeing if the fuse can reach it!",
-  "FUN FACT: This was originally gonna be a 2D platformer, but I found another game and got inspired to make this instead.",
-  "TIP: Try changing the Name, Wire limit and Interval of the level!",
-  "FUN FACT: This editor was only going to be for me to make levels for the game, but I thought why not make it a feature!?",
-  "IMPORTANT: Blowing up the room is required! (There's no actual reason)",
-]
-let previewLayer = 2
-let confirmNewUntil = 0
 
 class EditorButton extends TextButton {
   constructor(x,y,w,h,label,onClick,visibleCheck) {
     super(x+w/2,y+h/2,w,h)
     this.label = label
     this.onClick = onClick
-    this.visibleCheck = visibleCheck ?? (() => { return MODE == 3 || MODE == 4 })
+    this.visibleCheck = visibleCheck ?? (() => { return Spel.MODE == 3 || Spel.MODE == 4 })
   }
 
   isVisible() {
@@ -2917,7 +2935,7 @@ class TextField extends EditorButton {
   }
 
   action() {
-    activeField = this
+    Spel.activeField = this
     this.typed = String(this.getValue())
     this.oldValue = this.typed
     this.valid = true
@@ -2927,7 +2945,7 @@ class TextField extends EditorButton {
     if (!this.valid) {
       this.setValue(this.oldValue)
     }
-    activeField = null
+    Spel.activeField = null
   }
 
   type(pressedKey) {
@@ -2950,7 +2968,7 @@ class TextField extends EditorButton {
   teken() {
     if (this.hidden) return
 
-    const active = activeField == this
+    const active = Spel.activeField == this
     let value = String(this.getValue())
     if (active) {
       value = this.typed
@@ -2985,44 +3003,44 @@ class TextField extends EditorButton {
 
 class PlaytestBackButton extends EditorButton {
   isVisible() {
-    return playtesting
+    return Spel.playtesting
   }
 }
 
 function getLevelClasses() {
-  return Object.fromEntries(objects.map(objectClass => [objectClass.name, objectClass]))
+  return Object.fromEntries(Spel.objects.map(objectClass => [objectClass.name, objectClass]))
 }
 
 function applyLevelData(data) {
-  for (let objectArray of objectArrays) {
+  for (let objectArray of Spel.objectArrays) {
     objectArray.splice(0,objectArray.length)
   }
-  fuses.splice(0,fuses.length)
-  lasers.splice(0,lasers.length)
-  fuse = undefined
-  currentObject = null
+  Spel.fuses.splice(0,Spel.fuses.length)
+  Spel.lasers.splice(0,Spel.lasers.length)
+  Spel.fuse = undefined
+  Spel.currentObject = null
 
-  level.name = "Untitled"
-  level.wireLimit = 99
-  level.wireInterval = 2
+  Spel.level.name = "Untitled"
+  Spel.level.wireLimit = 99
+  Spel.level.wireInterval = 2
 
   const classes = getLevelClasses()
 
   for (const entry of Object.values(data)) {
     if (entry.limit) {
-      level.wireLimit = entry.limit
+      Spel.level.wireLimit = entry.limit
     }
     if (entry.interval) {
-      level.wireInterval = entry.interval
+      Spel.level.wireInterval = entry.interval
     }
     if (entry.name) {
-      level.name = entry.name
+      Spel.level.name = entry.name
     }
     if (!entry.class || entry.gridX == null || entry.gridY == null) {
       continue
     }
 
-    const object = new classes[entry.class](entry.gridX*gridSize,entry.gridY*gridSize)
+    const object = new classes[entry.class](entry.gridX*Spel.gridSize,entry.gridY*Spel.gridSize)
     for (const property of ['orientation', 'id', 'normallyActive']) {
       if (entry[property] != null) {
         object[property] = entry[property]
@@ -3032,7 +3050,7 @@ function applyLevelData(data) {
     object.getArray().push(object)
   }
 
-  gameState.activeIds = []
+  Spel.gameState.activeIds = []
 }
 
 function editorKeyPressed() {
@@ -3047,87 +3065,87 @@ function editorKeyPressed() {
   const up = key == 'w' || keyCode == '38'
   const down = key == 's' || keyCode == '40'
 
-  if (MODE == 4) {
-    if (up && currentLayer < maxLayer-1) currentLayer++
-    if (down && currentLayer > 0) currentLayer--
+  if (Spel.MODE == 4) {
+    if (up && Spel.currentLayer < Spel.maxLayer-1) Spel.currentLayer++
+    if (down && Spel.currentLayer > 0) Spel.currentLayer--
     return
   }
 
   if (key == 'd' || keyCode == '39') cycleSelectedObject(1)
   if (key == 'a' || keyCode == '37') cycleSelectedObject(-1)
 
-  if (!currentObject) return
+  if (!Spel.currentObject) return
 
-  if (currentObject.id !== undefined) {
-    if (up && buildId < 5) buildId++
-    if (down && buildId > 0) buildId--
+  if (Spel.currentObject.id !== undefined) {
+    if (up && Spel.buildId < 5) Spel.buildId++
+    if (down && Spel.buildId > 0) Spel.buildId--
   }
-  if (key == 'r' && currentObject.orientation) {
-    buildOrientation = changeOrientation(buildOrientation)
+  if (key == 'r' && Spel.currentObject.orientation) {
+    Spel.buildOrientation = changeOrientation(Spel.buildOrientation)
   }
-  if (key == 'n' && currentObject.normallyActive !== undefined) {
-    buildNormallyActive = !buildNormallyActive
+  if (key == 'n' && Spel.currentObject.normallyActive !== undefined) {
+    Spel.buildNormallyActive = !Spel.buildNormallyActive
   }
 }
 
 function setupEditor() {
-  const top = heightOffset + gridHeight*gridSize
+  const top = Spel.heightOffset + Spel.gridHeight*Spel.gridSize
   const row1 = top + 10
   const row2 = top + 50
 
-  textButtons.push(
+  Spel.textButtons.push(
     new EditorButton(10,row1,100,30,"Build [V]",() => setEditorTool(3)),
     new EditorButton(118,row1,110,30,"Delete [B]",() => setEditorTool(4)),
-    new EditorButton(250,row1,30,30,"<",() => { cycleSelectedObject(-1); setEditorTool(3) },() => { return MODE == 3 }),
-    new EditorButton(440,row1,30,30,">",() => { cycleSelectedObject(1); setEditorTool(3) },() => { return MODE == 3 }),
+    new EditorButton(250,row1,30,30,"<",() => { cycleSelectedObject(-1); setEditorTool(3) },() => { return Spel.MODE == 3 }),
+    new EditorButton(440,row1,30,30,">",() => { cycleSelectedObject(1); setEditorTool(3) },() => { return Spel.MODE == 3 }),
     new EditorButton(width-340,row1,90,30,"New",newLevel),
     new EditorButton(width-242,row1,90,30,"Export",exportLevel),
     new EditorButton(width-144,row1,134,30,"Playtest [Q]",startPlaytest),
 
     new TextField(10,row2,350,"Name:",28,/./,
-      () => level.name,
+      () => Spel.level.name,
       typed => {
-        level.name = typed || "Untitled"
+        Spel.level.name = typed || "Untitled"
         return true
       }),
     new TextField(370,row2,170,"Wire limit:",3,/[0-9]/,
-      () => level.wireLimit,
+      () => Spel.level.wireLimit,
       typed => {
         if (Number(typed) < 1) return false
-        level.wireLimit = Number(typed)
+        Spel.level.wireLimit = Number(typed)
         return true
       }),
     new TextField(550,row2,170,"Interval:",3,/[0-9]/,
-      () => level.wireInterval,
+      () => Spel.level.wireInterval,
       typed => {
         if (Number(typed) < 1) return false
-        level.wireInterval = Number(typed)
+        Spel.level.wireInterval = Number(typed)
         return true
       }),
 
     new PlaytestBackButton(width-390,24,170,32,"Back to editor [V]",() => stopPlaytest(3))
   )
 
-  canvas.drop(importLevel)
+  Spel.canvas.drop(importLevel)
 }
 
 function editorLoop() {
-  if (mouseIsPressed && activeField) {
-    activeField.hoverCheck()
-    if (!activeField.hovering) {
-      activeField.finish()
+  if (mouseIsPressed && Spel.activeField) {
+    Spel.activeField.hoverCheck()
+    if (!Spel.activeField.hovering) {
+      Spel.activeField.finish()
     }
   }
 
   background(5,10,15)
   push()
     fill(28,23,30)
-    rect(widthOffset,heightOffset,gridWith*gridSize,gridHeight*gridSize)
+    rect(Spel.widthOffset,Spel.heightOffset,Spel.gridWith*Spel.gridSize,Spel.gridHeight*Spel.gridSize)
   pop()
 
   push()
-    translate(widthOffset,heightOffset)
-    if (MODE == 3) {
+    translate(Spel.widthOffset,Spel.heightOffset)
+    if (Spel.MODE == 3) {
       buildLoop()
     } else {
       deleteLoop()
@@ -3142,38 +3160,38 @@ function editorLoop() {
 }
 
 function setEditorMessage(message, duration = 4000) {
-  editorMessage = message
-  editorMessageSetAt = millis()
-  editorMessageDuration = duration
+  Spel.editorMessage = message
+  Spel.editorMessageSetAt = millis()
+  Spel.editorMessageDuration = duration
 }
 
 function getEditorMessage() {
   const now = millis()
 
-  if (editorMessage && now - editorMessageSetAt < editorMessageDuration) {
-    return editorMessage
+  if (Spel.editorMessage && now - Spel.editorMessageSetAt < Spel.editorMessageDuration) {
+    return Spel.editorMessage
   }
-  editorMessage = ""
+  Spel.editorMessage = ""
 
-  tooltipShownAt = max(tooltipShownAt, editorMessageSetAt + editorMessageDuration)
+  Spel.tooltipShownAt = max(Spel.tooltipShownAt, Spel.editorMessageSetAt + Spel.editorMessageDuration)
 
-  const steps = floor((now - tooltipShownAt) / tooltipInterval)
+  const steps = floor((now - Spel.tooltipShownAt) / Spel.tooltipInterval)
   if (steps > 0) {
-    tooltipIndex = (tooltipIndex + steps) % editorTooltips.length
-    tooltipShownAt += steps * tooltipInterval
+    Spel.tooltipIndex = (Spel.tooltipIndex + steps) % Spel.editorTooltips.length
+    Spel.tooltipShownAt += steps * Spel.tooltipInterval
   }
 
-  return editorTooltips[tooltipIndex]
+  return Spel.editorTooltips[Spel.tooltipIndex]
 }
 
 function showPlacementHint(message) {
-  placementHint = message
-  placementHintSetAt = millis()
+  Spel.placementHint = message
+  Spel.placementHintSetAt = millis()
 }
 
 function drawPlacementHint() {
-  if (!placementHint || millis() - placementHintSetAt >= placementHintDuration) {
-    placementHint = ""
+  if (!Spel.placementHint || millis() - Spel.placementHintSetAt >= Spel.placementHintDuration) {
+    Spel.placementHint = ""
     return
   }
 
@@ -3181,7 +3199,7 @@ function drawPlacementHint() {
     textAlign(CENTER,CENTER)
     textSize(14)
     const padding = 8
-    const boxWidth = textWidth(placementHint) + padding*2
+    const boxWidth = textWidth(Spel.placementHint) + padding*2
     const boxHeight = 24
     const x = constrain(mouseX,boxWidth/2+4,width-boxWidth/2-4)
     const y = max(boxHeight/2+4,mouseY-boxHeight)
@@ -3189,32 +3207,32 @@ function drawPlacementHint() {
     fill(5,10,15,230)
     rect(x-boxWidth/2,y-boxHeight/2,boxWidth,boxHeight,4)
     fill(255)
-    text(placementHint,x,y)
+    text(Spel.placementHint,x,y)
   pop()
 }
 
 function nextTooltip() {
-  editorMessage = ""
-  tooltipIndex = (tooltipIndex + 1) % editorTooltips.length
-  tooltipShownAt = millis()
+  Spel.editorMessage = ""
+  Spel.tooltipIndex = (Spel.tooltipIndex + 1) % Spel.editorTooltips.length
+  Spel.tooltipShownAt = millis()
 }
 
 function drawEditorText() {
-  const top = heightOffset + gridHeight*gridSize
+  const top = Spel.heightOffset + Spel.gridHeight*Spel.gridSize
   let info = ""
 
-  if (MODE == 4) {
-    info = "Delete mode: layer " + currentLayer + " [UP/DOWN]"
-  } else if (currentObject) {
-    info = "Build mode: object [LEFT/RIGHT]  layer " + currentObject.layer
-    if (currentObject.orientation) {
-      info += "  " + currentObject.orientation + " [R]"
+  if (Spel.MODE == 4) {
+    info = "Delete mode: layer " + Spel.currentLayer + " [UP/DOWN]"
+  } else if (Spel.currentObject) {
+    info = "Build mode: object [LEFT/RIGHT]  layer " + Spel.currentObject.layer
+    if (Spel.currentObject.orientation) {
+      info += "  " + Spel.currentObject.orientation + " [R]"
     }
-    if (currentObject.id !== undefined) {
-      info += "  id " + currentObject.id + " [UP/DOWN]"
+    if (Spel.currentObject.id !== undefined) {
+      info += "  id " + Spel.currentObject.id + " [UP/DOWN]"
     }
-    if (currentObject.normallyActive !== undefined) {
-      info += "  normallyActive " + currentObject.normallyActive + " [N]"
+    if (Spel.currentObject.normallyActive !== undefined) {
+      info += "  normallyActive " + Spel.currentObject.normallyActive + " [N]"
     }
   }
 
@@ -3223,15 +3241,15 @@ function drawEditorText() {
     textSize(16)
     textAlign(CENTER,CENTER)
     fill(255)
-    if (MODE == 3 && selectedObject) {
-      text(selectedObject.name,360,top+25)
-    } else if (MODE == 4 && selectedDeleteObject) {
+    if (Spel.MODE == 3 && Spel.selectedObject) {
+      text(Spel.selectedObject.name,360,top+25)
+    } else if (Spel.MODE == 4 && Spel.selectedDeleteObject) {
       fill(255,100,125)
-      text(selectedDeleteObject.constructor.name,340,top+25)
+      text(Spel.selectedDeleteObject.constructor.name,340,top+25)
     }
     textSize(14)
     textAlign(LEFT,CENTER)
-    if (MODE == 4) {
+    if (Spel.MODE == 4) {
       fill(255,100,125)
     } else {
       fill(100,150,255)
@@ -3243,86 +3261,87 @@ function drawEditorText() {
 }
 
 function openEditor(levelData, mode = 3) {
-  LEVELEDITOR = true
-  playtesting = false
-  level.currentLevel = 0
-  editorMessage = ""
+  Spel.LEVELEDITOR = true
+  Spel.playtesting = false
+  Spel.level.currentLevel = 0
+  Spel.editorMessage = ""
 
   if (levelData) {
-    editorSave = levelData
+    Spel.editorSave = levelData
   }
 
-  applyLevelData(editorSave || levels[0])
+  applyLevelData(Spel.editorSave || Spel.levels[0])
   SetMode(mode)
 }
 
 function closeEditor() {
-  if (!playtesting) {
-    editorSave = serializeLevel()
+  if (!Spel.playtesting) {
+    Spel.editorSave = serializeLevel()
   }
-  playtesting = false
-  activeField = null
-  LEVELEDITOR = false
+  Spel.playtesting = false
+  Spel.activeField = null
+  Spel.LEVELEDITOR = false
 }
 
 function setEditorTool(mode) {
-  confirmNewUntil = 0
+  Spel.confirmNewUntil = 0
   SetMode(mode)
 }
 
 function startPlaytest() {
-  if (fuseAttachments.length == 0 || bombs.length == 0) {
+  if (Spel.fuseAttachments.length == 0 || Spel.bombs.length == 0) {
     setEditorMessage("Place a FuseAttachment and a Bomb before playtesting.")
     return
   }
 
-  activeField = null
-  editorSave = serializeLevel()
-  playtesting = true
-  applyLevelData(editorSave)
+  Spel.activeField = null
+  Spel.editorSave = serializeLevel()
+  Spel.playtesting = true
+  applyLevelData(Spel.editorSave)
   SetMode(1)
 }
 
 function stopPlaytest(mode) {
-  playtesting = false
-  applyLevelData(editorSave)
+  Spel.playtesting = false
+  applyLevelData(Spel.editorSave)
   SetMode(mode)
 }
 
 function cycleSelectedObject(step) {
-  const index = objects.indexOf(selectedObject)
-  selectedObject = objects[(index + step + objects.length) % objects.length]
+  const index = Spel.objects.indexOf(Spel.selectedObject)
+  Spel.selectedObject = Spel.objects[(index + step + Spel.objects.length) % Spel.objects.length]
 }
 
 function newLevel() {
-  if (millis() > confirmNewUntil) {
-    confirmNewUntil = millis() + 3000
+  if (millis() > Spel.confirmNewUntil) {
+    Spel.confirmNewUntil = millis() + 3000
+    fill(255,255,0)
     setEditorMessage("Click New again to clear the level.")
     return
   }
 
-  confirmNewUntil = 0
-  applyLevelData(levels[0])
-  level.name = "Untitled"
-  level.wireLimit = 99
-  level.wireInterval = 2
-  gameState.activeIds = []
+  Spel.confirmNewUntil = 0
+  applyLevelData(Spel.levels[0])
+  Spel.level.name = "Untitled"
+  Spel.level.wireLimit = 99
+  Spel.level.wireInterval = 2
+  Spel.gameState.activeIds = []
   setEditorMessage("New level created.")
 }
 
 function serializeLevel() {
   const data = [{
-    name: level.name,
-    limit: level.wireLimit,
-    interval: level.wireInterval,
+    name: Spel.level.name,
+    limit: Spel.level.wireLimit,
+    interval: Spel.level.wireInterval,
   }]
 
-  for (let objectArray of objectArrays) {
+  for (let objectArray of Spel.objectArrays) {
     for (let object of objectArray) {
       data.push({
         class: object.constructor.name,
-        gridX: object.x/gridSize,
-        gridY: object.y/gridSize,
+        gridX: object.x/Spel.gridSize,
+        gridY: object.y/Spel.gridSize,
         orientation: object.orientation,
         id: object.id,
         normallyActive: object.normallyActive,
@@ -3334,12 +3353,12 @@ function serializeLevel() {
 }
 
 function exportLevel() {
-  saveJSON(serializeLevel(), level.name + ".json")
+  saveJSON(serializeLevel(), Spel.level.name + ".json")
   setEditorMessage("Level exported.")
 }
 
 function importLevel(file) {
-  if (MODE !== 3 && MODE !== 4) return
+  if (Spel.MODE !== 3 && Spel.MODE !== 4) return
 
   const backup = serializeLevel()
 
@@ -3352,9 +3371,9 @@ function importLevel(file) {
       data = JSON.parse(data)
     }
     if (!Object.values(data).some(entry => entry.class)) {
-      throw new Error("no level objects")
+      console.warn("no level objects")
     }
-    activeField = null
+    Spel.activeField = null
     applyLevelData(data)
     setEditorMessage("Loaded " + file.name)
   } catch (error) {
@@ -3362,3 +3381,7 @@ function importLevel(file) {
     setEditorMessage("Could not load " + file.name + ": not a valid level file.")
   }
 }
+
+// elektriciteit in achtergrond
+// tekst rood bij game over
+// tekst groen bij level complete

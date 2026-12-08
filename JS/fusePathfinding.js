@@ -1,17 +1,15 @@
-// BFS Pathfinding created by Claude
+// BFS Pathfinding created by Copilot
 // "When drawing the fuse, how would I make the fuse find the fastest path to the grid where the player holds their left mouse button?"
-
-var fuseSelected = false
 
 function fuseCellIsAvailable(x, y, ignoredObject, allowBomb = false) {
   if (outOfBounds(x, y)) {
     return false
   }
 
-  const blockingArrays = [fuses,fuseAttachments,bombs,obstructions,doors,buttons,exits,[entrance],switches,laserCannons]
+  const blockingArrays = [Spel.fuses,Spel.fuseAttachments,Spel.bombs,Spel.obstructions,Spel.doors,Spel.buttons,Spel.exits,[Spel.entrance],Spel.switches,Spel.laserCannons]
   for (const objectArray of blockingArrays) {
     for (const object of objectArray) {
-      if (object !== ignoredObject && objectOverlapsCell(object,x,y) && !(allowBomb && bombs.includes(object))) {
+      if (object !== ignoredObject && objectOverlapsCell(object,x,y) && !(allowBomb && Spel.bombs.includes(object))) {
         return false
       }
     }
@@ -30,7 +28,7 @@ function findFusePath(start, target, ignoredObject) {
   const queue = [start]
   const parents = new Map([[startKey,null]])
   const positions = new Map([[startKey,start]])
-  const directions = [[gridSize,0],[-gridSize,0],[0,gridSize],[0,-gridSize]]
+  const directions = [[Spel.gridSize,0],[-Spel.gridSize,0],[0,Spel.gridSize],[0,-Spel.gridSize]]
 
   for (let queueIndex = 0; queueIndex < queue.length; queueIndex++) {
     const current = queue[queueIndex]
@@ -63,7 +61,7 @@ function findFusePath(start, target, ignoredObject) {
 
 function updateFusePlacement(fuse, cellX, cellY, leftPressed) {
   if (!leftPressed) {
-    fuseSelected = false
+    Spel.fuseSelected = false
     return fuse
   }
 
@@ -71,12 +69,12 @@ function updateFusePlacement(fuse, cellX, cellY, leftPressed) {
   let path = null
   let pathOrigin = null
 
-  if (fuses.length > 0) {
-    const lastFuse = fuses[fuses.length-1]
+  if (Spel.fuses.length > 0) {
+    const lastFuse = Spel.fuses[Spel.fuses.length-1]
     path = findFusePath(lastFuse,{x:cellX,y:cellY},lastFuse)
     pathOrigin = lastFuse.origin
   } else {
-    for (const attachment of fuseAttachments) {
+    for (const attachment of Spel.fuseAttachments) {
       const candidatePath = findFusePath(attachment,{x:cellX,y:cellY},attachment)
       if (candidatePath !== null && (path === null || candidatePath.length < path.length)) {
         path = candidatePath
@@ -87,38 +85,38 @@ function updateFusePlacement(fuse, cellX, cellY, leftPressed) {
 
   if (path !== null && path.length > 0) {
     pathWasFound = true
-    if (fuses.length + path.length <= level.wireLimit && !bombConnected) {
+    if (Spel.fuses.length + path.length <= Spel.level.wireLimit && !Spel.bombConnected) {
       for (const cell of path) {
         const nextFuse = new Fuse(cell.x,cell.y)
-        if (fuses.length === 0) {
+        if (Spel.fuses.length === 0) {
           nextFuse.origin = pathOrigin
         }
-        fuses.push(nextFuse)
+        Spel.fuses.push(nextFuse)
       }
       return null
     }
   }
 
-  if (!pathWasFound && fuse.validPosition() && fuses.length < level.wireLimit && !bombConnected) {
-    fuses.push(fuse)
+  if (!pathWasFound && fuse.validPosition() && Spel.fuses.length < Spel.level.wireLimit && !Spel.bombConnected) {
+    Spel.fuses.push(fuse)
     return null
   }
 
-  if (!pathWasFound && fuses.length > 0) {
-    if (fuses[fuses.length-1].x == cellX && fuses[fuses.length-1].y == cellY) {
-      fuseSelected = true
+  if (!pathWasFound && Spel.fuses.length > 0) {
+    if (Spel.fuses[Spel.fuses.length-1].x == cellX && Spel.fuses[Spel.fuses.length-1].y == cellY) {
+      Spel.fuseSelected = true
     }
-    if (!fuseSelected || (fuses.length > 1 && fuses[fuses.length-2].x == cellX && fuses[fuses.length-2].y == cellY)) {
-      for (let a=0;a<fuses.length-1;a++) {
-        const existingFuse = fuses[a]
+    if (!Spel.fuseSelected || (Spel.fuses.length > 1 && Spel.fuses[Spel.fuses.length-2].x == cellX && Spel.fuses[Spel.fuses.length-2].y == cellY)) {
+      for (let a=0;a<Spel.fuses.length-1;a++) {
+        const existingFuse = Spel.fuses[a]
         if (existingFuse.x == cellX && existingFuse.y == cellY) {
-          fuses.splice(a+1,fuses.length-1-a)
+          Spel.fuses.splice(a+1,Spel.fuses.length-1-a)
         }
       }
     }
-    if ((!fuseSelected && fuses.length > 0 && fuses[0].origin.x == cellX && fuses[0].origin.y == cellY) ||
-    (fuseSelected && fuses.length == 1 && fuses[0].origin.x == cellX && fuses[0].origin.y == cellY)) {
-      fuses.splice(0,fuses.length)
+    if ((!Spel.fuseSelected && Spel.fuses.length > 0 && Spel.fuses[0].origin.x == cellX && Spel.fuses[0].origin.y == cellY) ||
+    (Spel.fuseSelected && Spel.fuses.length == 1 && Spel.fuses[0].origin.x == cellX && Spel.fuses[0].origin.y == cellY)) {
+      Spel.fuses.splice(0,Spel.fuses.length)
     }
   }
 
