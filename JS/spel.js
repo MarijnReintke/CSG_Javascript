@@ -507,7 +507,6 @@ class Door extends Block {
     }
 
     if (this.open) {
-      this.canCollide = false
       if (this.spriteIndex !== 4) {
         this.tick++
       } else {
@@ -519,7 +518,6 @@ class Door extends Block {
       } else {
         this.tick = 0
       }
-      this.canCollide = true
     }
 
     this.previousState = this.open
@@ -1803,7 +1801,7 @@ class Spel {
 function preload() {
   let children
   
-  children = 5
+  children = 6
   for (var a=0;a<children;a++) {
     var json = loadJSON('JS/spelAssets/levels/' + a + '.json')
     Spel.levels.push(json)
@@ -2130,6 +2128,9 @@ function drawAll() {
         for (const obj of objectArray) {
           if (obj.layer == layer) {
             obj.teken()
+            if (obj.constructor == ElecOrb && Spel.bombs.length > 0) {
+              Spel.bombs[0].teken()
+            }
           }
         }
       }
