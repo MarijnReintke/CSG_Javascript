@@ -477,11 +477,7 @@ class Door extends Block {
   }
 
   update() {
-    if (Spel.gameState.activeIds.includes(this.id)) {
-      this.open = !this.normallyActive
-    } else {
-      this.open = this.normallyActive
-    }
+    this.updateState()
 
     if (this.orientation == 'left' || this.orientation == 'right') {
       this.width = Spel.gridSize
@@ -527,6 +523,19 @@ class Door extends Block {
     }
 
     this.previousState = this.open
+  }
+
+  updateState() {
+    if (Spel.gameState.activeIds.includes(this.id)) {
+      this.open = !this.normallyActive
+    } else {
+      this.open = this.normallyActive
+    }
+    if (this.open) {
+      this.canCollide = false
+    } else {
+      this.canCollide = true
+    }
   }
 
   teken() {
@@ -650,7 +659,7 @@ class Switch extends Block {
 class Sensor extends Block {
   constructor(x,y) {
     super(x,y)
-    this.layer = 1
+    this.layer = 2
     this.id = Spel.buildId
     this.canCollide = false
     this.activated = false
@@ -926,23 +935,45 @@ class Plr {
       textStyle(BOLD)
       text(this.facing,this.x+this.width/2,this.y+this.height/2)
     pop()
+
+    if (this.canInteract()) {
+      push()
+        textAlign(CENTER,BOTTOM)
+        textStyle(BOLD)
+        textSize(20*Spel.gridScale)
+        stroke(5,10,15)
+        strokeWeight(3*Spel.gridScale)
+        fill(255)
+        text("[E] to interact",this.x+this.width/2,this.y-3*Spel.gridScale)
+      pop()
+    }
+  }
+
+  isFacing(obj) {
+      let distX = obj.x - this.targetX
+      let distY = obj.y - this.targetY
+      return (this.facing == 'left' && distX == -Spel.gridSize && distY == 0) ||
+        (this.facing == 'right' && distX == Spel.gridSize && distY == 0) ||
+        (this.facing == 'top' && distY == -Spel.gridSize && distX == 0) ||
+        (this.facing == 'bottom' && distY == Spel.gridSize && distX == 0)
+  }
+
+  canInteract() {
+    return Spel.switches.some(obj => this.isFacing(obj))
   }
 
   interact() {
-    for (let obj of Spel.switches) {
-      let distX = obj.x - this.targetX
-      let distY = obj.y - this.targetY
-      if ((this.facing == 'left' && distX == -Spel.gridSize && distY == 0) ||
-          (this.facing == 'right' && distX == Spel.gridSize && distY == 0) ||
-          (this.facing == 'top' && distY == -Spel.gridSize && distX == 0) ||
-          (this.facing == 'bottom' && distY == Spel.gridSize && distX == 0)) {
-        if (!Spel.gameState.activeIds.includes(obj.id)) {
-          Spel.gameState.activeIds.push(obj.id)
-        } else {
-          Spel.gameState.activeIds.splice(Spel.gameState.activeIds.indexOf(obj.id),1)
-        }
-        tick()
+    for (const obj of Spel.switches) {
+      if (!this.isFacing(obj)) {
+        continue
       }
+
+      if (!Spel.gameState.activeIds.includes(obj.id)) {
+        Spel.gameState.activeIds.push(obj.id)
+      } else {
+        Spel.gameState.activeIds.splice(Spel.gameState.activeIds.indexOf(obj.id),1)
+      }
+      tick()
     }
   }
 
@@ -1425,13 +1456,22 @@ class NextLevelButton extends TextButton {
 
     if (this.hidden) return
 
-    image(Spel.nextLevelButtonSprites[this.spriteIndex],this.x,this.y,this.width,this.height)
+    image(Spel.nextLevelButtonSprites[this.spriteIndex],this.x,this.y+sin(frameCount)*5,this.width,this.height)
   }
 
   action() {
     Spel.level.currentLevel++
     loadLevel(Spel.level.currentLevel)
   }
+
+  hoverCheck() { 
+    if (mouseX >= this.x && mouseX <= this.x + this.width && 
+        mouseY >= (this.y+sin(frameCount)*5) && mouseY <= (this.y+sin(frameCount)*5) + this.height) { 
+      this.hovering = true
+    } else { 
+      this.hovering = false
+    } 
+  } 
 }
 
 class StartButton extends TextButton {
@@ -2044,7 +2084,7 @@ function drawAll() {
   fill(28,23,30)
   rect(0,0,Spel.gridWith*Spel.gridSize,Spel.gridHeight*Spel.gridSize)
 
-  const allObjectArrays = [Spel.fuses, Spel.elecOrbs, ...Spel.objectArrays, [Spel.entrance], Spel.lasers];
+  const allObjectArrays = [Spel.fuses, ...Spel.objectArrays, Spel.elecOrbs, [Spel.entrance], Spel.lasers];
   for (const objectArray of allObjectArrays) {
     for (const obj of [...objectArray]) {
       if (obj.update) {
@@ -2197,7 +2237,7 @@ function gameLoop() {
     push()
       let xOffset = floor(random(-Spel.shakeIntensity,Spel.shakeIntensity+1))*Spel.gridScale/10
       let yOffset = floor(random(-Spel.shakeIntensity,Spel.shakeIntensity+1))*Spel.gridScale/10
-      translate(xOffset,yOffset)
+      translate(xOffset,yOffset+sin(frameCount)*5)
       textAlign(CENTER,CENTER)
       stroke(0,0,0)
       strokeWeight(6)
@@ -2214,7 +2254,7 @@ function gameLoop() {
 
   pop();
 
-  if (Spel.countdowns.length > 0 && !Spel.LEVELCOMPLETE) {
+  if (Spel.countdowns.length > 0 && !Spel.LEVELCOMPLETE && !Spel.GAMEOVER) {
     const countdown = Spel.countdowns[Spel.countdowns.length-1]
     countdown.update()
     countdown.teken()
@@ -2235,7 +2275,7 @@ function gameLoop() {
       fill(255,255,255)
       textSize(75*gridScale)
       textStyle(BOLD)
-      text("Level Complete!",width/2,height/2-90*gridScale)
+      text("Level Complete!",width/2,height/2-90*gridScale+sin(frameCount)*5)
     pop()
   }
 
@@ -2797,6 +2837,9 @@ function undo() {
   Spel.plr.targetX = previousState.playerPos.x
   Spel.plr.targetY = previousState.playerPos.y
   Spel.plr.facing = previousState.playerFacing
+  for (let door of Spel.doors) {
+    door.updateState()
+  }
 
   Spel.LEVELCOMPLETE = false
   Spel.GAMEOVER = false
