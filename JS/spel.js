@@ -81,7 +81,7 @@ class Tile extends Block {
 class Obstruction extends Block {
   constructor(x,y) {
     super(x,y)
-    this.layer = 2
+    this.layer = 1
     this.spriteIndex = 0
   }
 
@@ -411,7 +411,7 @@ class FuseAttachment extends Block {
 class Bomb extends Block {
   constructor(x,y) {
     super(x,y)
-    this.layer = 2
+    this.layer = 1
     this.spriteIndex = 0
   }
 
@@ -436,7 +436,7 @@ class Bomb extends Block {
 class Button extends Block {
   constructor(x,y) {
     super(x,y)
-    this.layer = 2
+    this.layer = 1
     this.spriteIndex
     this.canCollide = false
     this.pressed = false
@@ -462,7 +462,7 @@ class Button extends Block {
 class Door extends Block {
   constructor(x,y) {
     super(x,y)
-    this.layer = 2
+    this.layer = 1
     this.width
     this.height
     this.normallyActive = Spel.buildNormallyActive
@@ -536,6 +536,12 @@ class Door extends Block {
     }
   }
 
+  initializeState() {
+    this.updateState()
+    this.previousState = this.open
+    this.spriteIndex = this.open ? 4 : 0
+  }
+
   teken() {
     push()
       imageMode(CENTER)
@@ -554,7 +560,7 @@ class Door extends Block {
 class Exit extends Block {
   constructor(x,y) {
     super(x,y)
-    this.layer = 2
+    this.layer = 1
     this.width = Spel.gridSize
     this.height = Spel.gridSize*3
     this.open = false
@@ -622,18 +628,24 @@ class Exit extends Block {
 class Switch extends Block {
   constructor(x,y) {
     super(x,y)
-    this.layer = 2
+    this.layer = 1
     this.id = Spel.buildId
   }
 
   teken() {
     push()
-      if (Spel.gameState.activeIds.includes(this.id)) {
-        fill(210,210,100)
-      } else {
-        fill(210,210,210)
-      }
-      rect(this.x,this.y,Spel.gridSize)
+    translate(this.x + Spel.gridSize/2,this.y + Spel.gridSize/2)
+    imageMode(CENTER)
+    let shape = null
+    if (Spel.gameState.activeIds.includes(this.id)) {
+      shape = '1'
+    } else {
+      shape = '0'
+    }
+    if (Spel.plr.isFacing(this)) {
+      shape += '-highlighted'
+    }
+    image(Spel.switchSprites[shape],0,0,Spel.gridSize*1.1,Spel.gridSize*1.1)
     pop()
   }
 
@@ -645,7 +657,7 @@ class Switch extends Block {
 class Sensor extends Block {
   constructor(x,y) {
     super(x,y)
-    this.layer = 2
+    this.layer = 1
     this.id = Spel.buildId
     this.canCollide = false
     this.activated = false
@@ -678,7 +690,8 @@ class Laser {
   constructor(x,y,parent,orientation) {
     this.x = x
     this.y = y
-    this.layer = 2
+    this.layer = 1
+    this.totalFrames = 5
     this.orientation = orientation
     this.parent = parent
     this.width = Spel.gridSize
@@ -687,14 +700,27 @@ class Laser {
   }
 
   teken() {
+    let shape = floor(frameCount/3) % this.totalFrames
+    if (this.isLast()) {
+      shape += "-end"
+    } else {
+      shape += "-body"
+    }
 
     push()
-      fill(255,0,0,0.6)
-      if (this.orientation == "top" || this.orientation == "bottom") {
-        rect(this.x+Spel.gridSize/4,this.y,Spel.gridSize/2,Spel.gridSize)
-      } else {
-        rect(this.x,this.y+Spel.gridSize/4,Spel.gridSize,Spel.gridSize/2)
+      imageMode(CENTER)
+      translate(this.x+Spel.gridSize/2,this.y+Spel.gridSize/2)
+      if (this.orientation == "top") {
+        rotate(270)
+      } else if (this.orientation == "right") {
+        rotate(0)
+      } else if (this.orientation == "bottom") {
+        rotate(90)
+      } else if (this.orientation == "left") {
+        rotate(180)
       }
+      const sprites = this.isOnSensor() ? Spel.translucentLaserBeamSprites : Spel.laserBeamSprites
+      image(sprites[shape],0,0,Spel.gridSize,Spel.gridSize)
     pop()
 
   }
@@ -702,12 +728,24 @@ class Laser {
   getArray() {
     return Spel.lasers
   }
+
+  isLast() {
+    const cannonLasers = Spel.lasers.filter(laser => laser.parent === this.parent)
+    if (cannonLasers[cannonLasers.length-1] === this) {
+      return true
+    }
+    return false
+  }
+
+  isOnSensor() {
+    return Spel.sensors.some(sensor => sensor.x === this.x && sensor.y === this.y)
+  }
 }
 
 class LaserCannon extends Block {
   constructor(x,y) {
     super(x,y)
-    this.layer = 2
+    this.layer = 1
     this.normallyActive = Spel.buildNormallyActive
     this.orientation = Spel.buildOrientation
     this.rotations = {
@@ -729,23 +767,16 @@ class LaserCannon extends Block {
   }
 
   teken() {
+    let shape = this.id
     push()
-      rectMode(CENTER)
-      textAlign(CENTER)
+      imageMode(CENTER)
       translate(this.x+Spel.gridSize/2,this.y+Spel.gridSize/2)
       rotate(this.rotations[this.orientation])
-      fill(50,50,50)
       if (this.active) {
-        fill(200,150,0)
+        shape = shape + "-charged"
       }
-      rect(0,0,Spel.gridSize)
-      fill(255,255,255)
-      textAlign(CENTER,CENTER)
-      textStyle(BOLD)
-      textSize(30)
-      text(this.id,0,-3)
+      image(Spel.laserCannonSprites[shape],0,0,Spel.gridSize,Spel.gridSize)
     pop()
-
   }
 
   updateBeam() {
@@ -806,7 +837,7 @@ class Entrance {
   constructor() {
     this.x = 0
     this.y = Spel.gridSize*6
-    this.layer = 2
+    this.layer = 1
     this.width = Spel.gridSize
     this.height = Spel.gridSize*3
     this.open = false
@@ -870,7 +901,7 @@ class Entrance {
 
 class Plr {
   constructor(x,y) {
-    this.layer = 2
+    this.layer = 1
     this.targetX = x
     this.targetY = y
     this.x = x
@@ -962,15 +993,15 @@ class Plr {
     if (Spel.elecOrbs.length > 0) {
       fuseStepsRemaining = Spel.fuses.length - Spel.fuses.indexOf(Spel.elecOrbs[0].currentFuse)-1
     }
-    if (this.winAnimationTick == 1.5*Spel.targetFrameRate) {
+    if (this.winAnimationTick == 1*Spel.targetFrameRate) {
       this.targetX += Spel.gridSize
     }
-    if (this.winAnimationTick >= 2.5*Spel.targetFrameRate) {
+    if (this.winAnimationTick >= 1.5*Spel.targetFrameRate) {
       for (let exit of Spel.exits) {
         exit.open = false
       }
       if (fuseStepsRemaining > 0) {
-        if (round(this.winAnimationTick-2.5*Spel.targetFrameRate) % 2 == 0) {
+        if (round(this.winAnimationTick-1.5*Spel.targetFrameRate) % 2 == 0) {
           Spel.elecOrbs[0].nextFuse()
         }
       } else {
@@ -1036,6 +1067,9 @@ class Plr {
   }
 
   hazardCheck() {
+    if (Spel.LEVELCOMPLETE) {
+      return
+    }
 
     for (let orb of Spel.elecOrbs) {
       if (orb.targetX == this.targetX && orb.targetY == this.targetY) {
@@ -1070,7 +1104,7 @@ class Flashbang {
     this.y = 0
     this.transparency = 0
     this.tick = 0
-    this.time = 2
+    this.time = 1.5
   }
 
   update() {
@@ -1204,16 +1238,16 @@ class ElecOrb {
     this.targetX = x
     this.targetY = y
     this.spriteIndex = 0
-    this.layer = 2
+    this.layer = 1
     this.currentFuse
-    this.damping = 5
+    this.damping = 4
   }
 
   update() {
-    if (Spel.LEVELCOMPLETE) {
+    if (Spel.LEVELCOMPLETE && Spel.plr.winAnimationTick >= 1.5*Spel.targetFrameRate) {
       this.damping = 2
     } else {
-      this.damping = 5
+      this.damping = 4
     }
     if (this.currentFuse) {
       this.targetX = this.currentFuse.x
@@ -1689,8 +1723,8 @@ class Spel {
     movesBeforeInterval: Spel.level.wireInterval,
   }
   static gameStates = []
-  static currentLayer = 2
-  static maxLayer = 3
+  static currentLayer = 1
+  static maxLayer = 1
   static shakeIntensity = 0
   static buildOrientation = 'top'
   static buildId = 0
@@ -1740,6 +1774,10 @@ class Spel {
   static levelEditorButtonSprites = []
   static indicatorSprites = []
   static sensorSprites = []
+  static laserCannonSprites = []
+  static switchSprites = []
+  static laserBeamSprites = []
+  static translucentLaserBeamSprites = {}
   static mp3 = null
   static wireSprites = null
   static arrowPNG = null
@@ -1783,7 +1821,7 @@ class Spel {
     "FUN FACT: This editor was only going to be for me to make levels for the game, but I thought why not make it a feature!?",
     "IMPORTANT: Blowing up the room is required! (There's no actual reason)",
   ]
-  static previewLayer = 2
+  static previewLayer = 1
   static confirmNewUntil = 0
 }
 
@@ -1934,6 +1972,30 @@ function preload() {
     "6-charged": loadImage('JS/spelAssets/sprites/sensors/6-charged.png')
   }
 
+  Spel.switchSprites = {
+    "0": loadImage('JS/spelAssets/sprites/switch/0.png'),
+    "0-highlighted": loadImage('JS/spelAssets/sprites/switch/0-highlighted.png'),
+    "1": loadImage('JS/spelAssets/sprites/switch/1.png'),
+    "1-highlighted": loadImage('JS/spelAssets/sprites/switch/1-highlighted.png')
+  }
+
+  Spel.laserCannonSprites = {
+    "0": loadImage('JS/spelAssets/sprites/laserCannon/0.png'),
+    "0-charged": loadImage('JS/spelAssets/sprites/laserCannon/0-charged.png'),
+    "1": loadImage('JS/spelAssets/sprites/laserCannon/1.png'),
+    "1-charged": loadImage('JS/spelAssets/sprites/laserCannon/1-charged.png'),
+    "2": loadImage('JS/spelAssets/sprites/laserCannon/2.png'),
+    "2-charged": loadImage('JS/spelAssets/sprites/laserCannon/2-charged.png'),
+    "3": loadImage('JS/spelAssets/sprites/laserCannon/3.png'),
+    "3-charged": loadImage('JS/spelAssets/sprites/laserCannon/3-charged.png'),
+    "4": loadImage('JS/spelAssets/sprites/laserCannon/4.png'),
+    "4-charged": loadImage('JS/spelAssets/sprites/laserCannon/4-charged.png'),
+    "5": loadImage('JS/spelAssets/sprites/laserCannon/5.png'),
+    "5-charged": loadImage('JS/spelAssets/sprites/laserCannon/5-charged.png'),
+    "6": loadImage('JS/spelAssets/sprites/laserCannon/6.png'),
+    "6-charged": loadImage('JS/spelAssets/sprites/laserCannon/6-charged.png')
+  }
+
   Spel.electricitySprites = {
     "0": loadImage('JS/spelAssets/sprites/electricity/0.png'),
     "0-corner": loadImage('JS/spelAssets/sprites/electricity/0-corner.png'),
@@ -1966,6 +2028,32 @@ function preload() {
     "right-end-charged": loadImage('JS/spelAssets/sprites/wire/right-end-charged.png'),
     "top-end-charged": loadImage('JS/spelAssets/sprites/wire/top-end-charged.png'),
     "bottom-end-charged": loadImage('JS/spelAssets/sprites/wire/bottom-end-charged.png'),
+  }
+
+  const loadLaserBeamSprite = shape => loadImage(
+    'JS/spelAssets/sprites/laserBeam/' + shape + '.png',
+    sprite => {
+      const translucentSprite = sprite.get()
+      translucentSprite.loadPixels()
+      for (let i = 3; i < translucentSprite.pixels.length; i += 4) {
+        translucentSprite.pixels[i] *= 0.5
+      }
+      translucentSprite.updatePixels()
+      Spel.translucentLaserBeamSprites[shape] = translucentSprite
+    }
+  )
+
+  Spel.laserBeamSprites = {
+    "0-body": loadLaserBeamSprite("0-body"),
+    "1-body": loadLaserBeamSprite("1-body"),
+    "2-body": loadLaserBeamSprite("2-body"),
+    "3-body": loadLaserBeamSprite("3-body"),
+    "4-body": loadLaserBeamSprite("4-body"),
+    "0-end": loadLaserBeamSprite("0-end"),
+    "1-end": loadLaserBeamSprite("1-end"),
+    "2-end": loadLaserBeamSprite("2-end"),
+    "3-end": loadLaserBeamSprite("3-end"),
+    "4-end": loadLaserBeamSprite("4-end"),
   }
 
   Spel.arrowPNG = loadImage('JS/spelAssets/arrow.png')
@@ -2133,7 +2221,7 @@ function drawAll() {
     }
   }
   else {
-    for (var a=0;a<Spel.maxLayer;a++) {
+    for (var a=0;a<=Spel.maxLayer;a++) {
       let layer = a
       for (const objectArray of allObjectArrays) {
         for (const obj of objectArray) {
@@ -2214,7 +2302,7 @@ function drawAll() {
 function gameLoop() {
   Spel.keyCooldown -= 1/Spel.targetFrameRate
   if (Spel.shakeIntensity > 0) {
-    Spel.shakeIntensity -= 0.15
+    Spel.shakeIntensity -= 0.2
   } else {
     Spel.shakeIntensity = 0
   }
@@ -3138,6 +3226,9 @@ function applyLevelData(data) {
   }
 
   Spel.gameState.activeIds = []
+  for (const door of Spel.doors) {
+    door.initializeState()
+  }
 }
 
 function editorKeyPressed() {
@@ -3153,7 +3244,7 @@ function editorKeyPressed() {
   const down = key == 's' || keyCode == '40'
 
   if (Spel.MODE == 4) {
-    if (up && Spel.currentLayer < Spel.maxLayer-1) Spel.currentLayer++
+    if (up && Spel.currentLayer < Spel.maxLayer) Spel.currentLayer++
     if (down && Spel.currentLayer > 0) Spel.currentLayer--
     return
   }
