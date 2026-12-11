@@ -542,14 +542,7 @@ class Door extends Block {
       translate(this.x + this.width/2,this.y + this.height/2)
       rotate(this.rotation)
       image(Spel.doorSprites[this.spriteIndex],0,0,Spel.gridSize,Spel.gridSize*3)
-      fill(255,255,255)
-      rotate(-this.rotation)
-      textAlign(CENTER,CENTER)
-      textStyle(BOLD)
-      textSize(30)
-      text(this.id,0,0)
     pop()
-
   }
 
   getArray() {
@@ -641,11 +634,6 @@ class Switch extends Block {
         fill(210,210,210)
       }
       rect(this.x,this.y,Spel.gridSize)
-      fill(0,0,0)
-      textAlign(CENTER,CENTER)
-      textStyle(BOLD)
-      textSize(30)
-      text(this.id,this.x+this.width/2,this.y+this.height/2)
     pop()
   }
 
@@ -664,6 +652,7 @@ class Sensor extends Block {
   }
 
   teken() {
+    let shape = this.id
     for (let obj of [...Spel.elecOrbs,...Spel.elecs]) {
       if (objectOverlapsCell(obj,this.x,this.y)) {
         this.activated = true
@@ -674,16 +663,9 @@ class Sensor extends Block {
     }
     push()
       if (this.activated) {
-        fill(210,210,100)
-      } else {
-        fill(210,210,210)
+        shape = shape + "-charged"
       }
-      ellipse(this.x+Spel.gridSize/2,this.y+Spel.gridSize/2,Spel.gridSize)
-      fill(0,0,0)
-      textAlign(CENTER,CENTER)
-      textStyle(BOLD)
-      textSize(30)
-      text(this.id,this.x+this.width/2,this.y+this.height/2+1)
+      image(Spel.sensorSprites[shape],this.x,this.y,Spel.gridSize,Spel.gridSize)
     pop()
   }
 
@@ -1203,7 +1185,7 @@ class SmokeParticle {
     translate(x,this.y)
     rectMode(CENTER)
     rotate(this.rotation)
-    fill(190, 190, 190, (1 - transparency));
+    fill(143, 139, 143, (1 - transparency));
     noStroke();
     rect(0,0,size);
     pop();
@@ -1312,6 +1294,12 @@ class Electricity {
   }
 
   teken() {
+    for (let sensor of Spel.sensors) {
+      if (this.x == sensor.x && this.y == sensor.y) {
+        return
+      }
+    }
+
     let shape
     shape = String(this.spriteIndex)
     if (this.shape !== 'vertical-charged' && this.shape !== 'horizontal-charged') {
@@ -1750,6 +1738,8 @@ class Spel {
   static numberSprites = []
   static questionMarkSprites = []
   static levelEditorButtonSprites = []
+  static indicatorSprites = []
+  static sensorSprites = []
   static mp3 = null
   static wireSprites = null
   static arrowPNG = null
@@ -1921,6 +1911,29 @@ function preload() {
     Spel.levelEditorButtonSprites.push(png)
   }
 
+  children = 7
+  for (var a=0;a<children;a++) {
+    var png = loadImage('JS/spelAssets/sprites/indicators/' + a + '.png')
+    Spel.indicatorSprites.push(png)
+  }
+
+  Spel.sensorSprites = {
+    "0": loadImage('JS/spelAssets/sprites/sensors/0.png'),
+    "0-charged": loadImage('JS/spelAssets/sprites/sensors/0-charged.png'),
+    "1": loadImage('JS/spelAssets/sprites/sensors/1.png'),
+    "1-charged": loadImage('JS/spelAssets/sprites/sensors/1-charged.png'),
+    "2": loadImage('JS/spelAssets/sprites/sensors/2.png'),
+    "2-charged": loadImage('JS/spelAssets/sprites/sensors/2-charged.png'),
+    "3": loadImage('JS/spelAssets/sprites/sensors/3.png'),
+    "3-charged": loadImage('JS/spelAssets/sprites/sensors/3-charged.png'),
+    "4": loadImage('JS/spelAssets/sprites/sensors/4.png'),
+    "4-charged": loadImage('JS/spelAssets/sprites/sensors/4-charged.png'),
+    "5": loadImage('JS/spelAssets/sprites/sensors/5.png'),
+    "5-charged": loadImage('JS/spelAssets/sprites/sensors/5-charged.png'),
+    "6": loadImage('JS/spelAssets/sprites/sensors/6.png'),
+    "6-charged": loadImage('JS/spelAssets/sprites/sensors/6-charged.png')
+  }
+
   Spel.electricitySprites = {
     "0": loadImage('JS/spelAssets/sprites/electricity/0.png'),
     "0-corner": loadImage('JS/spelAssets/sprites/electricity/0-corner.png'),
@@ -1956,8 +1969,6 @@ function preload() {
   }
 
   Spel.arrowPNG = loadImage('JS/spelAssets/arrow.png')
-
-  Spel.mp3 = loadSound('JS/spelAssets/sounds/Claire de lune.mp3')
 }
 
 function setup() {
@@ -2135,6 +2146,38 @@ function drawAll() {
         }
       }
     }
+  }
+
+  for (let switchObj of Spel.switches) {
+    push()
+      imageMode(CENTER)
+      image(Spel.indicatorSprites[switchObj.id],switchObj.x+Spel.gridSize/2,switchObj.y-Spel.gridSize/2,Spel.gridSize,Spel.gridSize)
+    pop()
+  }
+  
+  for (let door of Spel.doors) {
+    let indicatorX = door.x + door.width / 2
+    let indicatorY = door.y + door.height / 2
+    let indicatorRotation = 0
+    if (door.orientation == 'left') {
+      indicatorY -= Spel.gridSize * 2
+    } else if (door.orientation == 'top') {
+      indicatorX += Spel.gridSize * 2
+      indicatorRotation = 90
+    } else if (door.orientation == 'right') {
+      indicatorY += Spel.gridSize * 2
+      indicatorRotation = 180
+    } else if (door.orientation == 'bottom') {
+      indicatorX -= Spel.gridSize * 2
+      indicatorRotation = 270
+    }
+
+    push()
+      imageMode(CENTER)
+      translate(indicatorX,indicatorY)
+      rotate(indicatorRotation)
+      image(Spel.indicatorSprites[door.id],0,0,Spel.gridSize,Spel.gridSize)
+    pop()
   }
 
   if (Spel.MODE == 1 && Spel.fuses.length == 0 && Spel.fuseAttachments.length > 0) {
@@ -2684,7 +2727,7 @@ function explode() {
     return false
   }
 
-  if (Spel.explosionTick % 6 == 0) {
+  if (Spel.explosionTick % 5 == 0) {
     if (Spel.bombs[0].spriteIndex == Spel.dynamiteSprites.length-2) {
       Spel.bombs[0].spriteIndex++
       Spel.explosionTick = 0
@@ -3121,7 +3164,7 @@ function editorKeyPressed() {
   if (!Spel.currentObject) return
 
   if (Spel.currentObject.id !== undefined) {
-    if (up && Spel.buildId < 5) Spel.buildId++
+    if (up && Spel.buildId < 6) Spel.buildId++
     if (down && Spel.buildId > 0) Spel.buildId--
   }
   if (key == 'r' && Spel.currentObject.orientation) {
