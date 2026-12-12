@@ -1,890 +1,515 @@
 [
   {
-    "name": "L.A.S.E.R",
-    "limit": 99,
-    "interval": 2
+    "name": "Beam-o-War",
+    "limit": 25,
+    "interval": 3
   },
   {
     "class": "Bomb",
-    "gridX": 21,
-    "gridY": 13
+    "gridX": 20,
+    "gridY": 1
   },
   {
     "class": "Button",
-    "gridX": 25,
-    "gridY": 8
-  },
-  {
-    "class": "Door",
-    "gridX": 23,
-    "gridY": 1,
-    "orientation": "left",
-    "id": 0,
-    "normallyActive": false
-  },
-  {
-    "class": "Door",
-    "gridX": 24,
-    "gridY": 10,
-    "orientation": "top",
-    "id": 1,
-    "normallyActive": false
+    "gridX": 11,
+    "gridY": 2
   },
   {
     "class": "Exit",
     "gridX": 27,
-    "gridY": 1
+    "gridY": 6
   },
   {
     "class": "FuseAttachment",
-    "gridX": 5,
-    "gridY": 4,
+    "gridX": 13,
+    "gridY": 1,
     "orientation": "bottom"
   },
   {
     "class": "LaserCannon",
-    "gridX": 24,
-    "gridY": 14,
-    "orientation": "top",
-    "id": 0,
-    "normallyActive": false
-  },
-  {
-    "class": "LaserCannon",
-    "gridX": 25,
-    "gridY": 14,
-    "orientation": "top",
-    "id": 0,
-    "normallyActive": false
-  },
-  {
-    "class": "LaserCannon",
-    "gridX": 26,
-    "gridY": 14,
-    "orientation": "top",
-    "id": 0,
-    "normallyActive": false
-  },
-  {
-    "class": "LaserCannon",
-    "gridX": 21,
-    "gridY": 1,
-    "orientation": "bottom",
-    "id": 0,
-    "normallyActive": false
-  },
-  {
-    "class": "LaserCannon",
-    "gridX": 18,
-    "gridY": 14,
-    "orientation": "top",
+    "gridX": 22,
+    "gridY": 9,
+    "orientation": "left",
     "id": 1,
     "normallyActive": true
   },
   {
     "class": "LaserCannon",
-    "gridX": 5,
-    "gridY": 10,
+    "gridX": 9,
+    "gridY": 5,
     "orientation": "bottom",
-    "id": 1,
+    "id": 0,
     "normallyActive": true
   },
   {
-    "class": "LaserCannon",
+    "class": "Obstruction",
+    "gridX": 0,
+    "gridY": 5
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 0,
+    "gridY": 4
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 0,
+    "gridY": 3
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 0,
+    "gridY": 2
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 0,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 0,
+    "gridY": 1
+  },
+  {
+    "class": "Obstruction",
     "gridX": 1,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 2,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 3,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 4,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 5,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 6,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 7,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 8,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 9,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 10,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 11,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 12,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 13,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 14,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 15,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 16,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 17,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 18,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 19,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 20,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 21,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 22,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 23,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 24,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 25,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 26,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 27,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 0,
+    "gridY": 9
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 0,
+    "gridY": 10
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 0,
+    "gridY": 11
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 0,
+    "gridY": 12
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 0,
+    "gridY": 13
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 0,
+    "gridY": 14
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 0,
+    "gridY": 15
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 1,
+    "gridY": 15
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 2,
+    "gridY": 15
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 3,
+    "gridY": 15
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 4,
+    "gridY": 15
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 5,
+    "gridY": 15
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 6,
+    "gridY": 15
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 7,
+    "gridY": 15
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 8,
+    "gridY": 15
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 9,
+    "gridY": 15
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 10,
+    "gridY": 15
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 11,
+    "gridY": 15
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 12,
+    "gridY": 15
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 13,
+    "gridY": 15
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 14,
+    "gridY": 15
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 15,
+    "gridY": 15
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 16,
+    "gridY": 15
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 17,
+    "gridY": 15
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 18,
+    "gridY": 15
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 19,
+    "gridY": 15
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 20,
+    "gridY": 15
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 21,
+    "gridY": 15
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 22,
+    "gridY": 15
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 23,
+    "gridY": 15
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 24,
+    "gridY": 15
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 25,
+    "gridY": 15
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 26,
+    "gridY": 15
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 27,
+    "gridY": 15
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 27,
+    "gridY": 14
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 27,
+    "gridY": 13
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 27,
+    "gridY": 12
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 27,
+    "gridY": 11
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 27,
+    "gridY": 1
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 27,
+    "gridY": 2
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 27,
+    "gridY": 3
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 27,
+    "gridY": 4
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 27,
+    "gridY": 5
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 27,
+    "gridY": 10
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 27,
+    "gridY": 9
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 1,
+    "gridY": 4
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 2,
+    "gridY": 4
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 3,
+    "gridY": 4
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 4,
+    "gridY": 4
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 5,
+    "gridY": 4
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 6,
+    "gridY": 4
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 7,
+    "gridY": 4
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 8,
+    "gridY": 4
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 9,
+    "gridY": 4
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 9,
+    "gridY": 3
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 9,
+    "gridY": 2
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 9,
+    "gridY": 1
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 10,
+    "gridY": 4
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 11,
+    "gridY": 4
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 12,
+    "gridY": 4
+  },
+  {
+    "class": "Switch",
+    "gridX": 5,
     "gridY": 13,
-    "orientation": "right",
-    "id": 1,
-    "normallyActive": false
-  },
-  {
-    "class": "LaserCannon",
-    "gridX": 3,
-    "gridY": 14,
-    "orientation": "top",
-    "id": 0,
-    "normallyActive": true
-  },
-  {
-    "class": "LaserCannon",
-    "gridX": 1,
-    "gridY": 2,
-    "orientation": "right",
-    "id": 1,
-    "normallyActive": true
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 0,
-    "gridY": 5
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 0,
-    "gridY": 4
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 0,
-    "gridY": 3
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 0,
-    "gridY": 2
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 0,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 0,
-    "gridY": 1
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 1,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 2,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 3,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 4,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 5,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 6,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 7,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 8,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 9,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 10,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 11,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 12,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 13,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 14,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 15,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 16,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 17,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 18,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 19,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 20,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 21,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 22,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 23,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 24,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 25,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 26,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 27,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 0,
-    "gridY": 9
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 0,
-    "gridY": 10
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 0,
-    "gridY": 11
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 0,
-    "gridY": 12
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 0,
-    "gridY": 13
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 0,
-    "gridY": 14
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 0,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 1,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 2,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 3,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 4,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 5,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 6,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 7,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 8,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 9,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 10,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 11,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 12,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 13,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 14,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 15,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 16,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 17,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 18,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 19,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 20,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 21,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 22,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 23,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 24,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 25,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 26,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 27,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 27,
-    "gridY": 14
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 27,
-    "gridY": 13
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 27,
-    "gridY": 12
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 27,
-    "gridY": 11
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 27,
-    "gridY": 4
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 27,
-    "gridY": 5
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 27,
-    "gridY": 10
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 27,
-    "gridY": 9
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 27,
-    "gridY": 6
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 27,
-    "gridY": 7
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 27,
-    "gridY": 8
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 23,
-    "gridY": 4
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 23,
-    "gridY": 5
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 23,
-    "gridY": 6
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 23,
-    "gridY": 7
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 23,
-    "gridY": 8
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 23,
-    "gridY": 9
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 23,
-    "gridY": 10
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 23,
-    "gridY": 11
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 23,
-    "gridY": 12
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 23,
-    "gridY": 13
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 23,
-    "gridY": 14
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 4,
-    "gridY": 3
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 5,
-    "gridY": 3
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 6,
-    "gridY": 3
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 7,
-    "gridY": 3
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 4,
-    "gridY": 4
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 4,
-    "gridY": 5
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 4,
-    "gridY": 6
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 4,
-    "gridY": 10
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 19,
-    "gridY": 10
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 19,
-    "gridY": 12
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 19,
-    "gridY": 11
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 19,
-    "gridY": 14
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 4,
-    "gridY": 11
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 4,
-    "gridY": 14
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 8,
-    "gridY": 3
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 9,
-    "gridY": 3
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 10,
-    "gridY": 3
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 11,
-    "gridY": 3
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 12,
-    "gridY": 3
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 13,
-    "gridY": 3
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 14,
-    "gridY": 3
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 15,
-    "gridY": 3
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 16,
-    "gridY": 3
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 17,
-    "gridY": 3
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 18,
-    "gridY": 3
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 19,
-    "gridY": 3
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 19,
-    "gridY": 4
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 19,
-    "gridY": 5
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 19,
-    "gridY": 6
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 20,
-    "gridY": 10
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 22,
-    "gridY": 10
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 1,
-    "gridY": 5
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 2,
-    "gridY": 5
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 4,
-    "gridY": 7
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 4,
-    "gridY": 9
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 19,
-    "gridY": 9
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 5,
-    "gridY": 7
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 6,
-    "gridY": 7
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 7,
-    "gridY": 7
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 9,
-    "gridY": 7
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 10,
-    "gridY": 7
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 11,
-    "gridY": 7
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 12,
-    "gridY": 7
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 13,
-    "gridY": 7
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 14,
-    "gridY": 7
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 15,
-    "gridY": 7
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 16,
-    "gridY": 7
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 5,
-    "gridY": 9
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 6,
-    "gridY": 9
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 7,
-    "gridY": 9
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 8,
-    "gridY": 9
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 9,
-    "gridY": 9
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 10,
-    "gridY": 9
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 11,
-    "gridY": 9
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 12,
-    "gridY": 9
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 13,
-    "gridY": 9
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 14,
-    "gridY": 9
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 15,
-    "gridY": 9
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 16,
-    "gridY": 9
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 17,
-    "gridY": 9
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 18,
-    "gridY": 9
-  },
-  {
-    "class": "Sensor",
-    "gridX": 7,
-    "gridY": 6,
-    "id": 0
-  },
-  {
-    "class": "Sensor",
-    "gridX": 7,
-    "gridY": 4,
-    "id": 1
-  },
-  {
-    "class": "Sensor",
-    "gridX": 8,
-    "gridY": 7,
-    "id": 1
-  },
-  {
-    "class": "Sensor",
-    "gridX": 21,
-    "gridY": 10,
     "id": 0
   },
   {
@@ -1635,11 +1260,6 @@
   {
     "class": "Tile",
     "gridX": 9,
-    "gridY": 5
-  },
-  {
-    "class": "Tile",
-    "gridX": 9,
     "gridY": 6
   },
   {
@@ -2045,6 +1665,11 @@
   {
     "class": "Tile",
     "gridX": 14,
+    "gridY": 7
+  },
+  {
+    "class": "Tile",
+    "gridX": 14,
     "gridY": 8
   },
   {
@@ -3121,10 +2746,5 @@
     "class": "Tile",
     "gridX": 27,
     "gridY": 15
-  },
-  {
-    "class": "Tile",
-    "gridX": 14,
-    "gridY": 7
   }
 ]

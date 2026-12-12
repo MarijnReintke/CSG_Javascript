@@ -701,7 +701,7 @@ class Laser {
 
   teken() {
     let shape = floor(frameCount/3) % this.totalFrames
-    if (this.isLast()) {
+    if (this.isLast() && !objectOverlapsCell(Spel.exits[0],this.x,this.y)) {
       shape += "-end"
     } else {
       shape += "-body"
@@ -719,8 +719,7 @@ class Laser {
       } else if (this.orientation == "left") {
         rotate(180)
       }
-      const sprites = this.isOnSensor() ? Spel.translucentLaserBeamSprites : Spel.laserBeamSprites
-      image(sprites[shape],0,0,Spel.gridSize,Spel.gridSize)
+      image(Spel.laserBeamSprites[shape],0,0,Spel.gridSize,Spel.gridSize)
     pop()
 
   }
@@ -735,10 +734,6 @@ class Laser {
       return true
     }
     return false
-  }
-
-  isOnSensor() {
-    return Spel.sensors.some(sensor => sensor.x === this.x && sensor.y === this.y)
   }
 }
 
@@ -1104,7 +1099,7 @@ class Flashbang {
     this.y = 0
     this.transparency = 0
     this.tick = 0
-    this.time = 1.5
+    this.time = 1.75
   }
 
   update() {
@@ -1777,7 +1772,7 @@ class Spel {
   static laserCannonSprites = []
   static switchSprites = []
   static laserBeamSprites = []
-  static translucentLaserBeamSprites = {}
+  static sensorIndicatorSprites = []
   static mp3 = null
   static wireSprites = null
   static arrowPNG = null
@@ -1829,7 +1824,7 @@ class Spel {
 function preload() {
   let children
   
-  children = 6
+  children = 7
   for (var a=0;a<children;a++) {
     var json = loadJSON('JS/spelAssets/levels/' + a + '.json')
     Spel.levels.push(json)
@@ -1955,6 +1950,12 @@ function preload() {
     Spel.indicatorSprites.push(png)
   }
 
+  children = 7
+  for (var a=0;a<children;a++) {
+    var png = loadImage('JS/spelAssets/sprites/sensorIndicators/' + a + '.png')
+    Spel.sensorIndicatorSprites.push(png)
+  }
+
   Spel.sensorSprites = {
     "0": loadImage('JS/spelAssets/sprites/sensors/0.png'),
     "0-charged": loadImage('JS/spelAssets/sprites/sensors/0-charged.png'),
@@ -2030,30 +2031,17 @@ function preload() {
     "bottom-end-charged": loadImage('JS/spelAssets/sprites/wire/bottom-end-charged.png'),
   }
 
-  const loadLaserBeamSprite = shape => loadImage(
-    'JS/spelAssets/sprites/laserBeam/' + shape + '.png',
-    sprite => {
-      const translucentSprite = sprite.get()
-      translucentSprite.loadPixels()
-      for (let i = 3; i < translucentSprite.pixels.length; i += 4) {
-        translucentSprite.pixels[i] *= 0.5
-      }
-      translucentSprite.updatePixels()
-      Spel.translucentLaserBeamSprites[shape] = translucentSprite
-    }
-  )
-
   Spel.laserBeamSprites = {
-    "0-body": loadLaserBeamSprite("0-body"),
-    "1-body": loadLaserBeamSprite("1-body"),
-    "2-body": loadLaserBeamSprite("2-body"),
-    "3-body": loadLaserBeamSprite("3-body"),
-    "4-body": loadLaserBeamSprite("4-body"),
-    "0-end": loadLaserBeamSprite("0-end"),
-    "1-end": loadLaserBeamSprite("1-end"),
-    "2-end": loadLaserBeamSprite("2-end"),
-    "3-end": loadLaserBeamSprite("3-end"),
-    "4-end": loadLaserBeamSprite("4-end"),
+    "0-body": loadImage('JS/spelAssets/sprites/laserBeam/0-body.png'),
+    "1-body": loadImage('JS/spelAssets/sprites/laserBeam/1-body.png'),
+    "2-body": loadImage('JS/spelAssets/sprites/laserBeam/2-body.png'),
+    "3-body": loadImage('JS/spelAssets/sprites/laserBeam/3-body.png'),
+    "4-body": loadImage('JS/spelAssets/sprites/laserBeam/4-body.png'),
+    "0-end": loadImage('JS/spelAssets/sprites/laserBeam/0-end.png'),
+    "1-end": loadImage('JS/spelAssets/sprites/laserBeam/1-end.png'),
+    "2-end": loadImage('JS/spelAssets/sprites/laserBeam/2-end.png'),
+    "3-end": loadImage('JS/spelAssets/sprites/laserBeam/3-end.png'),
+    "4-end": loadImage('JS/spelAssets/sprites/laserBeam/4-end.png'),
   }
 
   Spel.arrowPNG = loadImage('JS/spelAssets/arrow.png')
@@ -2236,6 +2224,12 @@ function drawAll() {
     }
   }
 
+  for (let sensor of Spel.sensors) {
+    if (Spel.lasers.some(laser => laser.x === sensor.x && laser.y === sensor.y)) {
+      image(Spel.sensorIndicatorSprites[sensor.id],sensor.x,sensor.y,Spel.gridSize,Spel.gridSize)
+    }
+  }
+
   for (let switchObj of Spel.switches) {
     push()
       imageMode(CENTER)
@@ -2302,7 +2296,7 @@ function drawAll() {
 function gameLoop() {
   Spel.keyCooldown -= 1/Spel.targetFrameRate
   if (Spel.shakeIntensity > 0) {
-    Spel.shakeIntensity -= 0.2
+    Spel.shakeIntensity -= 0.175
   } else {
     Spel.shakeIntensity = 0
   }
