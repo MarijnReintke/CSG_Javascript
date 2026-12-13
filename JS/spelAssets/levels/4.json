@@ -2,7 +2,7 @@
   {
     "name": "Electrosensation",
     "limit": 30,
-    "interval": 2
+    "interval": 1
   },
   {
     "class": "Bomb",

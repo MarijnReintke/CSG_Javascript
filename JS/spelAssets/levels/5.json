@@ -2,12 +2,12 @@
   {
     "name": "Beam-o-War",
     "limit": 25,
-    "interval": 3
+    "interval": 2
   },
   {
     "class": "Bomb",
-    "gridX": 20,
-    "gridY": 1
+    "gridX": 25,
+    "gridY": 2
   },
   {
     "class": "Button",
@@ -17,7 +17,7 @@
   {
     "class": "Exit",
     "gridX": 27,
-    "gridY": 6
+    "gridY": 7
   },
   {
     "class": "FuseAttachment",
@@ -27,17 +27,33 @@
   },
   {
     "class": "LaserCannon",
-    "gridX": 22,
-    "gridY": 9,
-    "orientation": "left",
+    "gridX": 9,
+    "gridY": 5,
+    "orientation": "bottom",
+    "id": 0,
+    "normallyActive": true
+  },
+  {
+    "class": "LaserCannon",
+    "gridX": 2,
+    "gridY": 5,
+    "orientation": "bottom",
     "id": 1,
     "normallyActive": true
   },
   {
     "class": "LaserCannon",
+    "gridX": 26,
+    "gridY": 6,
+    "orientation": "left",
+    "id": 2,
+    "normallyActive": true
+  },
+  {
+    "class": "LaserCannon",
     "gridX": 9,
-    "gridY": 5,
-    "orientation": "bottom",
+    "gridY": 8,
+    "orientation": "left",
     "id": 0,
     "normallyActive": true
   },
@@ -53,66 +69,6 @@
   },
   {
     "class": "Obstruction",
-    "gridX": 0,
-    "gridY": 3
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 0,
-    "gridY": 2
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 0,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 0,
-    "gridY": 1
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 1,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 2,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 3,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 4,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 5,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 6,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 7,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 8,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
     "gridX": 9,
     "gridY": 0
   },
@@ -305,96 +261,6 @@
     "class": "Obstruction",
     "gridX": 13,
     "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 14,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 15,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 16,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 17,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 18,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 19,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 20,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 21,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 22,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 23,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 24,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 25,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 26,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 27,
-    "gridY": 15
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 27,
-    "gridY": 14
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 27,
-    "gridY": 13
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 27,
-    "gridY": 12
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 27,
-    "gridY": 11
   },
   {
     "class": "Obstruction",
@@ -428,11 +294,6 @@
   },
   {
     "class": "Obstruction",
-    "gridX": 27,
-    "gridY": 9
-  },
-  {
-    "class": "Obstruction",
     "gridX": 1,
     "gridY": 4
   },
@@ -507,34 +368,115 @@
     "gridY": 4
   },
   {
+    "class": "Obstruction",
+    "gridX": 27,
+    "gridY": 6
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 26,
+    "gridY": 10
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 25,
+    "gridY": 10
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 24,
+    "gridY": 10
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 23,
+    "gridY": 10
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 22,
+    "gridY": 10
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 21,
+    "gridY": 10
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 20,
+    "gridY": 10
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 19,
+    "gridY": 10
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 18,
+    "gridY": 10
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 17,
+    "gridY": 10
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 16,
+    "gridY": 10
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 15,
+    "gridY": 10
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 14,
+    "gridY": 10
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 13,
+    "gridY": 10
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 13,
+    "gridY": 11
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 13,
+    "gridY": 12
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 13,
+    "gridY": 13
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 13,
+    "gridY": 14
+  },
+  {
+    "class": "Sensor",
+    "gridX": 13,
+    "gridY": 2,
+    "id": 1
+  },
+  {
     "class": "Switch",
     "gridX": 5,
-    "gridY": 13,
+    "gridY": 5,
     "id": 0
   },
   {
     "class": "Tile",
     "gridX": 0,
-    "gridY": 0
-  },
-  {
-    "class": "Tile",
-    "gridX": 0,
-    "gridY": 1
-  },
-  {
-    "class": "Tile",
-    "gridX": 0,
-    "gridY": 2
-  },
-  {
-    "class": "Tile",
-    "gridX": 0,
-    "gridY": 3
-  },
-  {
-    "class": "Tile",
-    "gridX": 0,
     "gridY": 4
   },
   {
@@ -591,26 +533,6 @@
     "class": "Tile",
     "gridX": 0,
     "gridY": 15
-  },
-  {
-    "class": "Tile",
-    "gridX": 1,
-    "gridY": 0
-  },
-  {
-    "class": "Tile",
-    "gridX": 1,
-    "gridY": 1
-  },
-  {
-    "class": "Tile",
-    "gridX": 1,
-    "gridY": 2
-  },
-  {
-    "class": "Tile",
-    "gridX": 1,
-    "gridY": 3
   },
   {
     "class": "Tile",
@@ -675,26 +597,6 @@
   {
     "class": "Tile",
     "gridX": 2,
-    "gridY": 0
-  },
-  {
-    "class": "Tile",
-    "gridX": 2,
-    "gridY": 1
-  },
-  {
-    "class": "Tile",
-    "gridX": 2,
-    "gridY": 2
-  },
-  {
-    "class": "Tile",
-    "gridX": 2,
-    "gridY": 3
-  },
-  {
-    "class": "Tile",
-    "gridX": 2,
     "gridY": 4
   },
   {
@@ -751,26 +653,6 @@
     "class": "Tile",
     "gridX": 2,
     "gridY": 15
-  },
-  {
-    "class": "Tile",
-    "gridX": 3,
-    "gridY": 0
-  },
-  {
-    "class": "Tile",
-    "gridX": 3,
-    "gridY": 1
-  },
-  {
-    "class": "Tile",
-    "gridX": 3,
-    "gridY": 2
-  },
-  {
-    "class": "Tile",
-    "gridX": 3,
-    "gridY": 3
   },
   {
     "class": "Tile",
@@ -835,26 +717,6 @@
   {
     "class": "Tile",
     "gridX": 4,
-    "gridY": 0
-  },
-  {
-    "class": "Tile",
-    "gridX": 4,
-    "gridY": 1
-  },
-  {
-    "class": "Tile",
-    "gridX": 4,
-    "gridY": 2
-  },
-  {
-    "class": "Tile",
-    "gridX": 4,
-    "gridY": 3
-  },
-  {
-    "class": "Tile",
-    "gridX": 4,
     "gridY": 4
   },
   {
@@ -911,26 +773,6 @@
     "class": "Tile",
     "gridX": 4,
     "gridY": 15
-  },
-  {
-    "class": "Tile",
-    "gridX": 5,
-    "gridY": 0
-  },
-  {
-    "class": "Tile",
-    "gridX": 5,
-    "gridY": 1
-  },
-  {
-    "class": "Tile",
-    "gridX": 5,
-    "gridY": 2
-  },
-  {
-    "class": "Tile",
-    "gridX": 5,
-    "gridY": 3
   },
   {
     "class": "Tile",
@@ -995,26 +837,6 @@
   {
     "class": "Tile",
     "gridX": 6,
-    "gridY": 0
-  },
-  {
-    "class": "Tile",
-    "gridX": 6,
-    "gridY": 1
-  },
-  {
-    "class": "Tile",
-    "gridX": 6,
-    "gridY": 2
-  },
-  {
-    "class": "Tile",
-    "gridX": 6,
-    "gridY": 3
-  },
-  {
-    "class": "Tile",
-    "gridX": 6,
     "gridY": 4
   },
   {
@@ -1075,26 +897,6 @@
   {
     "class": "Tile",
     "gridX": 7,
-    "gridY": 0
-  },
-  {
-    "class": "Tile",
-    "gridX": 7,
-    "gridY": 1
-  },
-  {
-    "class": "Tile",
-    "gridX": 7,
-    "gridY": 2
-  },
-  {
-    "class": "Tile",
-    "gridX": 7,
-    "gridY": 3
-  },
-  {
-    "class": "Tile",
-    "gridX": 7,
     "gridY": 4
   },
   {
@@ -1151,26 +953,6 @@
     "class": "Tile",
     "gridX": 7,
     "gridY": 15
-  },
-  {
-    "class": "Tile",
-    "gridX": 8,
-    "gridY": 0
-  },
-  {
-    "class": "Tile",
-    "gridX": 8,
-    "gridY": 1
-  },
-  {
-    "class": "Tile",
-    "gridX": 8,
-    "gridY": 2
-  },
-  {
-    "class": "Tile",
-    "gridX": 8,
-    "gridY": 3
   },
   {
     "class": "Tile",
@@ -1520,11 +1302,6 @@
   {
     "class": "Tile",
     "gridX": 12,
-    "gridY": 10
-  },
-  {
-    "class": "Tile",
-    "gridX": 12,
     "gridY": 11
   },
   {
@@ -1684,31 +1461,6 @@
   },
   {
     "class": "Tile",
-    "gridX": 14,
-    "gridY": 11
-  },
-  {
-    "class": "Tile",
-    "gridX": 14,
-    "gridY": 12
-  },
-  {
-    "class": "Tile",
-    "gridX": 14,
-    "gridY": 13
-  },
-  {
-    "class": "Tile",
-    "gridX": 14,
-    "gridY": 14
-  },
-  {
-    "class": "Tile",
-    "gridX": 14,
-    "gridY": 15
-  },
-  {
-    "class": "Tile",
     "gridX": 15,
     "gridY": 0
   },
@@ -1761,31 +1513,6 @@
     "class": "Tile",
     "gridX": 15,
     "gridY": 10
-  },
-  {
-    "class": "Tile",
-    "gridX": 15,
-    "gridY": 11
-  },
-  {
-    "class": "Tile",
-    "gridX": 15,
-    "gridY": 12
-  },
-  {
-    "class": "Tile",
-    "gridX": 15,
-    "gridY": 13
-  },
-  {
-    "class": "Tile",
-    "gridX": 15,
-    "gridY": 14
-  },
-  {
-    "class": "Tile",
-    "gridX": 15,
-    "gridY": 15
   },
   {
     "class": "Tile",
@@ -1844,31 +1571,6 @@
   },
   {
     "class": "Tile",
-    "gridX": 16,
-    "gridY": 11
-  },
-  {
-    "class": "Tile",
-    "gridX": 16,
-    "gridY": 12
-  },
-  {
-    "class": "Tile",
-    "gridX": 16,
-    "gridY": 13
-  },
-  {
-    "class": "Tile",
-    "gridX": 16,
-    "gridY": 14
-  },
-  {
-    "class": "Tile",
-    "gridX": 16,
-    "gridY": 15
-  },
-  {
-    "class": "Tile",
     "gridX": 17,
     "gridY": 0
   },
@@ -1921,31 +1623,6 @@
     "class": "Tile",
     "gridX": 17,
     "gridY": 10
-  },
-  {
-    "class": "Tile",
-    "gridX": 17,
-    "gridY": 11
-  },
-  {
-    "class": "Tile",
-    "gridX": 17,
-    "gridY": 12
-  },
-  {
-    "class": "Tile",
-    "gridX": 17,
-    "gridY": 13
-  },
-  {
-    "class": "Tile",
-    "gridX": 17,
-    "gridY": 14
-  },
-  {
-    "class": "Tile",
-    "gridX": 17,
-    "gridY": 15
   },
   {
     "class": "Tile",
@@ -2004,31 +1681,6 @@
   },
   {
     "class": "Tile",
-    "gridX": 18,
-    "gridY": 11
-  },
-  {
-    "class": "Tile",
-    "gridX": 18,
-    "gridY": 12
-  },
-  {
-    "class": "Tile",
-    "gridX": 18,
-    "gridY": 13
-  },
-  {
-    "class": "Tile",
-    "gridX": 18,
-    "gridY": 14
-  },
-  {
-    "class": "Tile",
-    "gridX": 18,
-    "gridY": 15
-  },
-  {
-    "class": "Tile",
     "gridX": 19,
     "gridY": 0
   },
@@ -2081,31 +1733,6 @@
     "class": "Tile",
     "gridX": 19,
     "gridY": 10
-  },
-  {
-    "class": "Tile",
-    "gridX": 19,
-    "gridY": 11
-  },
-  {
-    "class": "Tile",
-    "gridX": 19,
-    "gridY": 12
-  },
-  {
-    "class": "Tile",
-    "gridX": 19,
-    "gridY": 13
-  },
-  {
-    "class": "Tile",
-    "gridX": 19,
-    "gridY": 14
-  },
-  {
-    "class": "Tile",
-    "gridX": 19,
-    "gridY": 15
   },
   {
     "class": "Tile",
@@ -2164,31 +1791,6 @@
   },
   {
     "class": "Tile",
-    "gridX": 20,
-    "gridY": 11
-  },
-  {
-    "class": "Tile",
-    "gridX": 20,
-    "gridY": 12
-  },
-  {
-    "class": "Tile",
-    "gridX": 20,
-    "gridY": 13
-  },
-  {
-    "class": "Tile",
-    "gridX": 20,
-    "gridY": 14
-  },
-  {
-    "class": "Tile",
-    "gridX": 20,
-    "gridY": 15
-  },
-  {
-    "class": "Tile",
     "gridX": 21,
     "gridY": 0
   },
@@ -2241,31 +1843,6 @@
     "class": "Tile",
     "gridX": 21,
     "gridY": 10
-  },
-  {
-    "class": "Tile",
-    "gridX": 21,
-    "gridY": 11
-  },
-  {
-    "class": "Tile",
-    "gridX": 21,
-    "gridY": 12
-  },
-  {
-    "class": "Tile",
-    "gridX": 21,
-    "gridY": 13
-  },
-  {
-    "class": "Tile",
-    "gridX": 21,
-    "gridY": 14
-  },
-  {
-    "class": "Tile",
-    "gridX": 21,
-    "gridY": 15
   },
   {
     "class": "Tile",
@@ -2324,31 +1901,6 @@
   },
   {
     "class": "Tile",
-    "gridX": 22,
-    "gridY": 11
-  },
-  {
-    "class": "Tile",
-    "gridX": 22,
-    "gridY": 12
-  },
-  {
-    "class": "Tile",
-    "gridX": 22,
-    "gridY": 13
-  },
-  {
-    "class": "Tile",
-    "gridX": 22,
-    "gridY": 14
-  },
-  {
-    "class": "Tile",
-    "gridX": 22,
-    "gridY": 15
-  },
-  {
-    "class": "Tile",
     "gridX": 23,
     "gridY": 0
   },
@@ -2401,31 +1953,6 @@
     "class": "Tile",
     "gridX": 23,
     "gridY": 10
-  },
-  {
-    "class": "Tile",
-    "gridX": 23,
-    "gridY": 11
-  },
-  {
-    "class": "Tile",
-    "gridX": 23,
-    "gridY": 12
-  },
-  {
-    "class": "Tile",
-    "gridX": 23,
-    "gridY": 13
-  },
-  {
-    "class": "Tile",
-    "gridX": 23,
-    "gridY": 14
-  },
-  {
-    "class": "Tile",
-    "gridX": 23,
-    "gridY": 15
   },
   {
     "class": "Tile",
@@ -2484,31 +2011,6 @@
   },
   {
     "class": "Tile",
-    "gridX": 24,
-    "gridY": 11
-  },
-  {
-    "class": "Tile",
-    "gridX": 24,
-    "gridY": 12
-  },
-  {
-    "class": "Tile",
-    "gridX": 24,
-    "gridY": 13
-  },
-  {
-    "class": "Tile",
-    "gridX": 24,
-    "gridY": 14
-  },
-  {
-    "class": "Tile",
-    "gridX": 24,
-    "gridY": 15
-  },
-  {
-    "class": "Tile",
     "gridX": 25,
     "gridY": 0
   },
@@ -2561,31 +2063,6 @@
     "class": "Tile",
     "gridX": 25,
     "gridY": 10
-  },
-  {
-    "class": "Tile",
-    "gridX": 25,
-    "gridY": 11
-  },
-  {
-    "class": "Tile",
-    "gridX": 25,
-    "gridY": 12
-  },
-  {
-    "class": "Tile",
-    "gridX": 25,
-    "gridY": 13
-  },
-  {
-    "class": "Tile",
-    "gridX": 25,
-    "gridY": 14
-  },
-  {
-    "class": "Tile",
-    "gridX": 25,
-    "gridY": 15
   },
   {
     "class": "Tile",
@@ -2644,31 +2121,6 @@
   },
   {
     "class": "Tile",
-    "gridX": 26,
-    "gridY": 11
-  },
-  {
-    "class": "Tile",
-    "gridX": 26,
-    "gridY": 12
-  },
-  {
-    "class": "Tile",
-    "gridX": 26,
-    "gridY": 13
-  },
-  {
-    "class": "Tile",
-    "gridX": 26,
-    "gridY": 14
-  },
-  {
-    "class": "Tile",
-    "gridX": 26,
-    "gridY": 15
-  },
-  {
-    "class": "Tile",
     "gridX": 27,
     "gridY": 0
   },
@@ -2724,27 +2176,12 @@
   },
   {
     "class": "Tile",
-    "gridX": 27,
-    "gridY": 11
+    "gridX": 12,
+    "gridY": 10
   },
   {
     "class": "Tile",
-    "gridX": 27,
-    "gridY": 12
-  },
-  {
-    "class": "Tile",
-    "gridX": 27,
-    "gridY": 13
-  },
-  {
-    "class": "Tile",
-    "gridX": 27,
-    "gridY": 14
-  },
-  {
-    "class": "Tile",
-    "gridX": 27,
-    "gridY": 15
+    "gridX": 9,
+    "gridY": 5
   }
 ]

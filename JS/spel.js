@@ -700,8 +700,8 @@ class Laser {
   }
 
   teken() {
-    let shape = floor(frameCount/3) % this.totalFrames
-    if (this.isLast() && !objectOverlapsCell(Spel.exits[0],this.x,this.y)) {
+    let shape = floor(frameCount/4) % this.totalFrames
+    if (this.isLast() && (Spel.exits.length == 0 || !objectOverlapsCell(Spel.exits[0],this.x,this.y))) {
       shape += "-end"
     } else {
       shape += "-body"
@@ -909,6 +909,7 @@ class Plr {
     this.previousY = this.spawnY
     this.anchored = false
     this.hidden = false
+    this.hasMovedOrWaited = false
     this.facing = 'right'
     this.winAnimationTick = 0
   }
@@ -922,6 +923,7 @@ class Plr {
     this.targetY = this.spawnY
     this.previousX = this.targetX
     this.previousY = this.targetY
+    this.hasMovedOrWaited = false
     this.x = -Spel.gridSize
     this.y = this.spawnY
   }
@@ -951,6 +953,18 @@ class Plr {
         strokeWeight(3*Spel.gridScale)
         fill(255)
         text("[E] to interact",this.x+this.width/2,this.y-3*Spel.gridScale)
+      pop()
+    }
+
+    if (Spel.level.currentLevel == 5 && !this.hasMovedOrWaited) {
+      push()
+        textAlign(CENTER,BOTTOM)
+        textStyle(BOLD)
+        textSize(20*Spel.gridScale)
+        stroke(5,10,15)
+        strokeWeight(3*Spel.gridScale)
+        fill(255)
+        text("[SPACE] to wait",this.x+this.width/2,this.y-3*Spel.gridScale)
       pop()
     }
   }
@@ -1018,6 +1032,7 @@ class Plr {
     this.targetX = snapToGrid(this.targetX);
 
     if ((this.previousX != this.targetX || this.previousY != this.targetY) && !this.collisionCheck()) {
+      this.hasMovedOrWaited = true
       tick()
     }
     else {
@@ -1702,6 +1717,7 @@ class Spel {
   static GAMEOVER = false
   static LEVELCOMPLETE = false
   static LEVELEDITOR = false
+  static musicStarted = false
   static bombConnected = false
   static fuseSelected = false
   static selectedObject = null
@@ -1773,7 +1789,6 @@ class Spel {
   static switchSprites = []
   static laserBeamSprites = []
   static sensorIndicatorSprites = []
-  static mp3 = null
   static wireSprites = null
   static arrowPNG = null
   static grayscaleArrowPNG = null
@@ -2044,6 +2059,10 @@ function preload() {
     "4-end": loadImage('JS/spelAssets/sprites/laserBeam/4-end.png'),
   }
 
+  Spel.backgroundMusic = {
+    "menu": loadSound('JS/spelAssets/sounds/background/Claire de lune.mp3'),
+  }
+
   Spel.arrowPNG = loadImage('JS/spelAssets/arrow.png')
 }
 
@@ -2098,6 +2117,27 @@ function setup() {
   setupEditor()
 
   SetMode(0)
+
+  Spel.backgroundMusic.menu.setLoop(true)
+  Spel.backgroundMusic.menu.setVolume(0.5)
+}
+
+function startBackgroundMusic() {
+  if (Spel.musicStarted) {
+    return
+  }
+
+  Spel.musicStarted = true
+  userStartAudio().then(() => {
+    Spel.backgroundMusic.menu.play()
+  }).catch(error => {
+    Spel.musicStarted = false
+    console.error('Could not start background music:', error)
+  })
+}
+
+function mousePressed() {
+  startBackgroundMusic()
 }
 
 function draw() {
@@ -2192,17 +2232,14 @@ function drawAll() {
     obj.updateBeam()
   }
 
-  if ((Spel.MODE == 4 || Spel.MODE == 3) && keyIsDown(32) && !Spel.activeField) {
-    let layer
-    if (Spel.MODE == 4) {
-      layer = Spel.currentLayer
-    }
-    else {
-      layer = Spel.currentObject ? Spel.currentObject.layer : Spel.previewLayer
-    }
+  const showSingleLayer = (Spel.MODE == 4 || Spel.MODE == 3) && keyIsDown(32) && !Spel.activeField
+  const visibleLayer = Spel.MODE == 4
+    ? Spel.currentLayer
+    : Spel.currentObject ? Spel.currentObject.layer : Spel.previewLayer
+  if (showSingleLayer) {
     for (const objectArray of allObjectArrays) {
       for (const obj of objectArray) {
-        if (obj.layer == layer) {
+        if (obj.layer == visibleLayer) {
           obj.teken()
         }
       }
@@ -2224,42 +2261,42 @@ function drawAll() {
     }
   }
 
-  for (let sensor of Spel.sensors) {
-    if (Spel.lasers.some(laser => laser.x === sensor.x && laser.y === sensor.y)) {
-      image(Spel.sensorIndicatorSprites[sensor.id],sensor.x,sensor.y,Spel.gridSize,Spel.gridSize)
+  if (!showSingleLayer || visibleLayer == 1) {
+    for (let sensor of Spel.sensors) {
+      if (Spel.lasers.some(laser => laser.x === sensor.x && laser.y === sensor.y)) {
+        image(Spel.sensorIndicatorSprites[sensor.id],sensor.x,sensor.y,Spel.gridSize,Spel.gridSize)
+      }
     }
-  }
-
-  for (let switchObj of Spel.switches) {
-    push()
-      imageMode(CENTER)
-      image(Spel.indicatorSprites[switchObj.id],switchObj.x+Spel.gridSize/2,switchObj.y-Spel.gridSize/2,Spel.gridSize,Spel.gridSize)
-    pop()
-  }
-  
-  for (let door of Spel.doors) {
-    let indicatorX = door.x + door.width / 2
-    let indicatorY = door.y + door.height / 2
-    let indicatorRotation = 0
-    if (door.orientation == 'left') {
-      indicatorY -= Spel.gridSize * 2
-    } else if (door.orientation == 'top') {
-      indicatorX += Spel.gridSize * 2
-      indicatorRotation = 90
-    } else if (door.orientation == 'right') {
-      indicatorY += Spel.gridSize * 2
-      indicatorRotation = 180
-    } else if (door.orientation == 'bottom') {
-      indicatorX -= Spel.gridSize * 2
-      indicatorRotation = 270
+    for (let switchObj of Spel.switches) {
+      push()
+        imageMode(CENTER)
+        image(Spel.indicatorSprites[switchObj.id],switchObj.x+Spel.gridSize/2,switchObj.y-Spel.gridSize/2,Spel.gridSize,Spel.gridSize)
+      pop()
     }
+    for (let door of Spel.doors) {
+      let indicatorX = door.x + door.width / 2
+      let indicatorY = door.y + door.height / 2
+      let indicatorRotation = 0
+      if (door.orientation == 'left') {
+        indicatorY -= Spel.gridSize * 2
+      } else if (door.orientation == 'top') {
+        indicatorX += Spel.gridSize * 2
+        indicatorRotation = 90
+      } else if (door.orientation == 'right') {
+        indicatorY += Spel.gridSize * 2
+        indicatorRotation = 180
+      } else if (door.orientation == 'bottom') {
+        indicatorX -= Spel.gridSize * 2
+        indicatorRotation = 270
+      }
 
-    push()
-      imageMode(CENTER)
-      translate(indicatorX,indicatorY)
-      rotate(indicatorRotation)
-      image(Spel.indicatorSprites[door.id],0,0,Spel.gridSize,Spel.gridSize)
-    pop()
+      push()
+        imageMode(CENTER)
+        translate(indicatorX,indicatorY)
+        rotate(indicatorRotation)
+        image(Spel.indicatorSprites[door.id],0,0,Spel.gridSize,Spel.gridSize)
+      pop()
+    }
   }
 
   if (Spel.MODE == 1 && Spel.fuses.length == 0 && Spel.fuseAttachments.length > 0) {
@@ -2972,6 +3009,7 @@ function undo() {
 }
 
 function keyPressed(event) {
+  startBackgroundMusic()
 
   // note to self: deze zorgen ervoor dat de website niet scrollt
   if (key === ' ' || key === 'Tab' || key === 'Backspace' || keyCode == '37' || keyCode == '38' || keyCode == '39' || keyCode == '40') {
@@ -3019,6 +3057,7 @@ function keyPressed(event) {
     Spel.keyCooldown = Spel.keyBaseCooldown
     if (event.code == 'Space' && Spel.MODE == 2) {
       tick()
+      Spel.plr.hasMovedOrWaited = true
     }
     if (key == 'e') {
       Spel.plr.interact()
