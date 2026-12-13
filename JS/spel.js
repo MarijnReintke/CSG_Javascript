@@ -901,12 +901,14 @@ class Plr {
     this.targetY = y
     this.x = x
     this.y = y
-    this.width = Spel.gridSize-8*Spel.gridScale
+    this.width = Spel.gridSize
     this.height = Spel.gridSize
     this.spawnX = Spel.gridSize
     this.spawnY = Spel.gridSize*7
     this.previousX = this.spawnX
     this.previousY = this.spawnY
+    this.dustTargetX = x
+    this.dustTargetY = y
     this.anchored = false
     this.hidden = false
     this.hasMovedOrWaited = false
@@ -926,22 +928,28 @@ class Plr {
     this.hasMovedOrWaited = false
     this.x = -Spel.gridSize
     this.y = this.spawnY
+    this.dustTargetX = this.x
+    this.dustTargetY = this.y
   }
 
   teken() {
     if (this.hidden) {
       return
     }
+
+    let shape
+    if (Spel.GAMEOVER) {
+      shape = floor(frameCount/5) % 4
+      shape = shape + "-dead"
+    } else {
+      shape = floor(frameCount/30) % 2
+      shape = shape + "-" + this.facing
+    }
+
     push()
-      fill(0,0,0,1)
-      rect(this.x+4*Spel.gridScale,this.y+4*Spel.gridScale,this.width);
-      fill(255,255,255,1)
-      rect(this.x+4*Spel.gridScale + this.width-this.width*0.9,this.y+4*Spel.gridScale + this.width-this.width*0.9,this.width*0.8);
-      fill(125,125,125)
-      textAlign(CENTER,CENTER)
-      textSize(15)
-      textStyle(BOLD)
-      text(this.facing,this.x+this.width/2,this.y+this.height/2)
+      imageMode(CENTER)
+      translate(this.x + this.width/2,this.y + this.height/2)
+      image(Spel.playerSprites[shape],0,0,Spel.gridSize*1.5,Spel.gridSize*1.5)
     pop()
 
     if (this.canInteract()) {
@@ -979,7 +987,7 @@ class Plr {
   }
 
   canInteract() {
-    return Spel.switches.some(obj => this.isFacing(obj))
+    return (Spel.switches.some(obj => this.isFacing(obj)) && !Spel.LEVELCOMPLETE && !Spel.GAMEOVER)
   }
 
   interact() {
@@ -1032,6 +1040,8 @@ class Plr {
     this.targetX = snapToGrid(this.targetX);
 
     if ((this.previousX != this.targetX || this.previousY != this.targetY) && !this.collisionCheck()) {
+      this.dustTargetX = this.previousX
+      this.dustTargetY = this.previousY
       this.hasMovedOrWaited = true
       tick()
     }
@@ -1044,9 +1054,19 @@ class Plr {
     
     this.previousX = this.targetX
     this.previousY = this.targetY
-
     this.x += (this.targetX-this.x)/3;
     this.y += (this.targetY-this.y)/3;
+
+    if (!Spel.GAMEOVER && !Spel.LEVELCOMPLETE &&
+        (Math.abs(this.targetX-this.x) > 1 || Math.abs(this.targetY-this.y) > 1) &&
+        frameCount % 4 == 0) {
+      Spel.dustParticles.push(new DustParticle(
+        this.x+this.width/2,
+        this.y+this.height/2+Spel.gridSize*0.5,
+        this.dustTargetX+Spel.gridSize/2,
+        this.dustTargetY+Spel.gridSize/2
+      ))
+    }
   }
 
   collisionCheck() {
@@ -1077,30 +1097,25 @@ class Plr {
   }
 
   hazardCheck() {
-    if (Spel.LEVELCOMPLETE) {
+    if (Spel.LEVELCOMPLETE || Spel.GAMEOVER) {
       return
     }
 
-    for (let orb of Spel.elecOrbs) {
-      if (orb.targetX == this.targetX && orb.targetY == this.targetY) {
-        Spel.GAMEOVER = true
-      }
-    }
-    for (let elec of Spel.elecs) {
-      if (elec.x == this.targetX && elec.y == this.targetY) {
-        Spel.GAMEOVER = true
-      }
-    }
-    for (let obj of Spel.lasers) {
-      if (obj.x == this.targetX && obj.y == this.targetY) {
-        Spel.GAMEOVER = true
-      }
+    const Hazard =
+      Spel.elecOrbs.some(orb => orb.targetX == this.targetX && orb.targetY == this.targetY) ||
+      Spel.elecs.some(elec => elec.x == this.targetX && elec.y == this.targetY) ||
+      Spel.lasers.some(laser => laser.x == this.targetX && laser.y == this.targetY)
+    if (Hazard) {
+      Spel.GAMEOVER = true
+      playSoundEffect("zap")
+      return
     }
 
     for (const objectArray of Spel.objectArrays) {
       for (const obj of objectArray) {
         if (obj.canCollide && obj.layer == this.layer && objectOverlapsCell(obj, this.targetX, this.targetY)) {
           Spel.GAMEOVER = true
+          return
         }
       }
     }
@@ -1181,6 +1196,44 @@ class Countdown {
 
   getArray() {
     return Spel.countdowns
+  }
+}
+
+class DustParticle {
+  constructor(x,y,targetX,targetY) {
+    this.x = x + random(-3,3)*Spel.gridScale
+    this.y = y
+    this.targetX = targetX + random(-0.2,0.2)*Spel.gridSize
+    this.targetY = targetY + random(-0.2,0.2)*Spel.gridSize
+    this.size = random(10,13)*Spel.gridScale
+    this.age = 0
+    this.lifetime = round(random(22,30))
+    let flightDuration = random(14,18)
+    this.gravity = 0.1*Spel.gridScale
+    this.velocityX = (this.targetX-this.x)/flightDuration + random(-0.1,0.1)*Spel.gridScale
+    this.velocityY = (this.targetY-this.y-0.5*this.gravity*flightDuration*flightDuration)/flightDuration
+      + random(-0.1,0.1)*Spel.gridScale
+  }
+
+  update() {
+    this.age++
+    this.x += this.velocityX
+    this.y += this.velocityY
+    this.velocityX *= 0.98
+    this.velocityY += this.gravity
+
+    if (this.age >= this.lifetime) {
+      Spel.dustParticles.splice(Spel.dustParticles.indexOf(this),1)
+    }
+  }
+
+  teken() {
+    let remaining = 1-this.age/this.lifetime
+    push()
+    noStroke()
+    fill(150,145,135,180*remaining*remaining)
+    ellipse(this.x,this.y,this.size*remaining,this.size*remaining)
+    pop()
   }
 }
 
@@ -1717,7 +1770,10 @@ class Spel {
   static GAMEOVER = false
   static LEVELCOMPLETE = false
   static LEVELEDITOR = false
-  static musicStarted = false
+  static hasContinued = false
+  static deathMusicFadeStartedAt = null
+  static deathMusicFadeCompleted = false
+  static deathMusicFadeTracks = []
   static bombConnected = false
   static fuseSelected = false
   static selectedObject = null
@@ -1749,6 +1805,7 @@ class Spel {
   static countdowns = []
   static doors = []
   static smokeParticles = []
+  static dustParticles = []
   static elecOrbs = []
   static elecs = []
   static tileHighlights = []
@@ -1789,6 +1846,7 @@ class Spel {
   static switchSprites = []
   static laserBeamSprites = []
   static sensorIndicatorSprites = []
+  static playerSprites = []
   static wireSprites = null
   static arrowPNG = null
   static grayscaleArrowPNG = null
@@ -1807,6 +1865,7 @@ class Spel {
   static fuse = null
   static selectedDeleteObject = null
   static explosionTick = 0
+  static explosionSoundPlayed = false
   static editorSave = null
   static playtesting = false
   static activeField = null
@@ -2059,8 +2118,36 @@ function preload() {
     "4-end": loadImage('JS/spelAssets/sprites/laserBeam/4-end.png'),
   }
 
+  Spel.playerSprites = {
+    "0-bottom" : loadImage('JS/spelAssets/sprites/player/0-bottom.png'),
+    "0-top" : loadImage('JS/spelAssets/sprites/player/0-top.png'),
+    "0-left" : loadImage('JS/spelAssets/sprites/player/0-left.png'),
+    "0-right" : loadImage('JS/spelAssets/sprites/player/0-right.png'),
+    "1-bottom" : loadImage('JS/spelAssets/sprites/player/1-bottom.png'),
+    "1-top" : loadImage('JS/spelAssets/sprites/player/1-top.png'),
+    "1-left" : loadImage('JS/spelAssets/sprites/player/1-left.png'),
+    "1-right" : loadImage('JS/spelAssets/sprites/player/1-right.png'),
+    "0-dead" : loadImage('JS/spelAssets/sprites/player/0-dead.png'),
+    "1-dead" : loadImage('JS/spelAssets/sprites/player/1-dead.png'),
+    "2-dead" : loadImage('JS/spelAssets/sprites/player/2-dead.png'),
+    "3-dead" : loadImage('JS/spelAssets/sprites/player/3-dead.png'),
+  }
+
   Spel.backgroundMusic = {
-    "menu": loadSound('JS/spelAssets/sounds/background/Claire de lune.mp3'),
+    "menu": loadSound('JS/spelAssets/sounds/background/Menu.mp3'),
+    "levelEditor": loadSound('JS/spelAssets/sounds/background/LevelEditor.mp3'),
+    "gameCalm": loadSound('JS/spelAssets/sounds/background/GameCalm.mp3'),
+    "gameIntense": loadSound('JS/spelAssets/sounds/background/GameIntense.mp3'),
+  }
+
+  Spel.soundEffects = {
+    "countdown5": loadSound('JS/spelAssets/sounds/effects/countdown5.wav'),
+    "countdown4": loadSound('JS/spelAssets/sounds/effects/countdown4.wav'),
+    "countdown3": loadSound('JS/spelAssets/sounds/effects/countdown3.wav'),
+    "countdown2": loadSound('JS/spelAssets/sounds/effects/countdown2.wav'),
+    "countdown1": loadSound('JS/spelAssets/sounds/effects/countdown1.wav'),
+    "explosion": loadSound('JS/spelAssets/sounds/effects/explosion.wav'),
+    "zap": loadSound('JS/spelAssets/sounds/effects/zap.wav'),
   }
 
   Spel.arrowPNG = loadImage('JS/spelAssets/arrow.png')
@@ -2118,32 +2205,137 @@ function setup() {
 
   SetMode(0)
 
-  Spel.backgroundMusic.menu.setLoop(true)
-  Spel.backgroundMusic.menu.setVolume(0.5)
+  for (let music of Object.values(Spel.backgroundMusic)) {
+    music.setLoop(true)
+    music.setVolume(0.1)
+  }
 }
 
-function startBackgroundMusic() {
-  if (Spel.musicStarted) {
+function switchBackgroundMusic(mode) {
+  if (!Spel.hasContinued) {
     return
   }
 
-  Spel.musicStarted = true
-  userStartAudio().then(() => {
-    Spel.backgroundMusic.menu.play()
-  }).catch(error => {
-    Spel.musicStarted = false
-    console.error('Could not start background music:', error)
-  })
+  resetDeathMusicFade()
+  const music = getBackgroundMusic(mode)
+
+  for (let mus of Object.values(Spel.backgroundMusic)) {
+    if (mus !== music && mus.isPlaying()) {
+      mus.stop()
+    }
+  }
+  if (!music.isPlaying()) {
+    music.loop()
+  }
 }
 
-function mousePressed() {
-  startBackgroundMusic()
+function getBackgroundMusic(mode) {
+  if (mode == 3 || mode == 4) {
+    return Spel.backgroundMusic.levelEditor
+  } else if (mode == 2) {
+    return Spel.backgroundMusic.gameIntense
+  } else if (mode == 1) {
+    return Spel.backgroundMusic.gameCalm
+  }
+  return Spel.backgroundMusic.menu
+}
+
+function fadeMusicBackIn() {
+  Spel.deathMusicFadeStartedAt = null
+  Spel.deathMusicFadeCompleted = false
+  Spel.deathMusicFadeTracks = []
+  const music = getBackgroundMusic(Spel.MODE)
+
+  for (const track of Object.values(Spel.backgroundMusic)) {
+    track.rate(1)
+    if (track !== music) {
+      if (track.isPlaying()) {
+        track.stop()
+      }
+      track.setVolume(0.1)
+    }
+  }
+
+  music.setVolume(0)
+  if (!music.isPlaying()) {
+    music.loop()
+  }
+  music.setVolume(0.1, 1)
+}
+
+function resetDeathMusicFade() {
+  Spel.deathMusicFadeStartedAt = null
+  Spel.deathMusicFadeCompleted = false
+  Spel.deathMusicFadeTracks = []
+  for (const music of Object.values(Spel.backgroundMusic)) {
+    music.rate(1)
+    music.setVolume(0.1)
+  }
+}
+
+function updateDeathMusicFade() {
+  if (Spel.deathMusicFadeCompleted) {
+    return
+  }
+
+  if (Spel.deathMusicFadeStartedAt === null) {
+    Spel.deathMusicFadeStartedAt = millis()
+    Spel.deathMusicFadeTracks = Object.values(Spel.backgroundMusic).filter(music => music.isPlaying())
+    for (const music of Spel.deathMusicFadeTracks) {
+      music.setVolume(0, 1)
+    }
+  }
+
+  const progress = Math.min((millis() - Spel.deathMusicFadeStartedAt) / 2000, 1)
+  for (const music of Spel.deathMusicFadeTracks) {
+    music.rate(1 - 0.4 * progress)
+  }
+
+  if (progress === 1) {
+    for (const music of Spel.deathMusicFadeTracks) {
+      if (music.isPlaying()) {
+        music.stop()
+      }
+    }
+    Spel.deathMusicFadeCompleted = true
+  }
+}
+
+function startMusic() {
+  Spel.hasContinued = true
+  switchBackgroundMusic(Spel.MODE)
+}
+
+function playSoundEffect(name) {
+  const effect = Spel.soundEffects[name]
+  if (!effect) {
+    return
+  }
+
+  if (name == "explosion") {
+    effect.setVolume(0.5)
+  } else {
+    effect.setVolume(0.2)
+  }
+  effect.stop()
+  effect.play()
+}
+
+function stopSoundEffects() {
+  for (const effect of Object.values(Spel.soundEffects)) {
+    if (effect.isPlaying()) {
+      effect.stop()
+    }
+  }
 }
 
 function draw() {
   Spel.fps = round(frameRate())
 
-  if (Spel.MODE == 0) {
+  if (!Spel.hasContinued) {
+    pressAnyKeyToContinue()
+    return
+  } else if (Spel.MODE == 0) {
     menu()
   } else if (Spel.MODE == "LEVELSELECT") {
     levelSelect()
@@ -2158,6 +2350,19 @@ function draw() {
     textButton.teken()
   }
 
+}
+
+function pressAnyKeyToContinue() {
+  background(57,52,72)
+  push()
+    textAlign(CENTER,CENTER)
+    textStyle(BOLD)
+    fill(255)
+    textSize(72*Spel.gridScale+sin(frameCount))
+    text("[ESCAPE PROTOCOL]",width/2,height/2-45*Spel.gridScale)
+    textSize(30*Spel.gridScale+sin(frameCount))
+    text("Press any key to continue",width/2,height/2+45*Spel.gridScale)
+  pop()
 }
 
 function levelSelect() {
@@ -2225,6 +2430,9 @@ function drawAll() {
   }
   for (let smokeParticle of [...Spel.smokeParticles]) {
     smokeParticle.update()
+  }
+  for (let dustParticle of [...Spel.dustParticles]) {
+    dustParticle.update()
   }
 
   Spel.lasers.splice(0,Spel.lasers.length)
@@ -2320,6 +2528,9 @@ function drawAll() {
     pop()
   }
 
+  for (let dustParticle of Spel.dustParticles) {
+    dustParticle.teken()
+  }
   Spel.plr.teken()
   fill(5,10,15)
   rect(Spel.gridSize*Spel.gridWith,0,Spel.gridSize*2,Spel.gridSize*Spel.gridHeight)
@@ -2397,6 +2608,7 @@ function gameLoop() {
   drawLevelTitle(gridScale)
 
   if (Spel.GAMEOVER) {
+    updateDeathMusicFade()
     push()
       let xOffset = floor(random(-Spel.shakeIntensity,Spel.shakeIntensity+1))*Spel.gridScale/10
       let yOffset = floor(random(-Spel.shakeIntensity,Spel.shakeIntensity+1))*Spel.gridScale/10
@@ -2833,10 +3045,16 @@ function tick() {
   if (Spel.moves > 0 && Spel.moves <= 5) {
     let countdown = new Countdown(Spel.moves)
     Spel.countdowns.push(countdown)
+    playSoundEffect("countdown" + Spel.moves)
   }
 }
 
 function explode() {
+  if (!Spel.explosionSoundPlayed) {
+    playSoundEffect("explosion")
+    Spel.explosionSoundPlayed = true
+  }
+
   if (Spel.bombs[0].spriteIndex == Spel.dynamiteSprites.length-1) {
     if (Spel.explosionTick % 3 == 0) {
       let particle = new SmokeParticle(Spel.bombs[0].x,Spel.bombs[0].y)
@@ -2846,7 +3064,7 @@ function explode() {
     return false
   }
 
-  if (Spel.explosionTick % 5 == 0) {
+  if (Spel.explosionTick % 6 == 0) {
     if (Spel.bombs[0].spriteIndex == Spel.dynamiteSprites.length-2) {
       Spel.bombs[0].spriteIndex++
       Spel.explosionTick = 0
@@ -2873,10 +3091,13 @@ function SetMode(mode) {
     closeEditor()
   }
 
+  stopSoundEffects()
   Spel.shakeIntensity = 0
+  Spel.explosionSoundPlayed = false
   Spel.flashbangs.splice(0,Spel.flashbangs.length)
   Spel.countdowns.splice(0,Spel.countdowns.length)
   Spel.smokeParticles.splice(0,Spel.smokeParticles.length)
+  Spel.dustParticles.splice(0,Spel.dustParticles.length)
   Spel.elecOrbs.splice(0,Spel.elecOrbs.length)
   Spel.elecs.splice(0,Spel.elecs.length)
   Spel.tileHighlights.splice(0,Spel.tileHighlights.length)
@@ -2922,6 +3143,7 @@ function SetMode(mode) {
     }
   }
   Spel.MODE = mode
+  switchBackgroundMusic(mode)
 
   draw()
 }
@@ -2943,7 +3165,12 @@ function undo() {
   if (Spel.MODE !== 2 || Spel.gameStates.length < 2) {
     return
   }
+  const wasGameOver = Spel.GAMEOVER
+  const undoFromX = Spel.plr.targetX
+  const undoFromY = Spel.plr.targetY
+  stopSoundEffects()
   Spel.shakeIntensity = 0
+  Spel.explosionSoundPlayed = false
   Spel.flashbangs.splice(0,Spel.flashbangs.length)
   Spel.countdowns.splice(0,Spel.countdowns.length)
   Spel.smokeParticles.splice(0,Spel.smokeParticles.length)
@@ -2999,6 +3226,8 @@ function undo() {
   Spel.plr.previousY = previousState.playerPos.y
   Spel.plr.targetX = previousState.playerPos.x
   Spel.plr.targetY = previousState.playerPos.y
+  Spel.plr.dustTargetX = undoFromX
+  Spel.plr.dustTargetY = undoFromY
   Spel.plr.facing = previousState.playerFacing
   for (let door of Spel.doors) {
     door.updateState()
@@ -3006,14 +3235,19 @@ function undo() {
 
   Spel.LEVELCOMPLETE = false
   Spel.GAMEOVER = false
+  if (wasGameOver) {
+    fadeMusicBackIn()
+  }
 }
 
 function keyPressed(event) {
-  startBackgroundMusic()
-
   // note to self: deze zorgen ervoor dat de website niet scrollt
   if (key === ' ' || key === 'Tab' || key === 'Backspace' || keyCode == '37' || keyCode == '38' || keyCode == '39' || keyCode == '40') {
     event.preventDefault();
+  }
+  if (!Spel.hasContinued) {
+    startMusic()
+    return
   }
   if (!Spel.plr) {
     return
@@ -3592,7 +3826,3 @@ function importLevel(file) {
     setEditorMessage("Could not load " + file.name + ": not a valid level file.")
   }
 }
-
-// elektriciteit in achtergrond
-// tekst rood bij game over
-// tekst groen bij level complete
