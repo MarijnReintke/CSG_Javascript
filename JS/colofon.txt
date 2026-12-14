@@ -1,4 +1,4 @@
-Game geïnspireerd door Circuit Breaker van SP1CYHAM
+
 
     BFS Pathfinding created by Copilot
     "When drawing the fuse, how would I make the fuse find the fastest path to the grid where the player holds their left mouse button?"

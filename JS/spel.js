@@ -642,7 +642,7 @@ class Switch extends Block {
     } else {
       shape = '0'
     }
-    if (Spel.plr.isFacing(this)) {
+    if (!Spel.plr.hidden && Spel.plr.isFacing(this) && !Spel.LEVELCOMPLETE && !Spel.GAMEOVER) {
       shape += '-highlighted'
     }
     image(Spel.switchSprites[shape],0,0,Spel.gridSize*1.1,Spel.gridSize*1.1)
@@ -972,7 +972,7 @@ class Plr {
         stroke(5,10,15)
         strokeWeight(4*Spel.gridScale)
         fill(255)
-        text("[SPACE] to wait",this.x+this.width/2,this.y-3*Spel.gridScale+sin(frameCount))
+        text("press [SPACE] to wait",this.x+this.width/2,this.y-3*Spel.gridScale+sin(frameCount))
       pop()
     }
 
@@ -1013,6 +1013,7 @@ class Plr {
       } else {
         Spel.gameState.activeIds.splice(Spel.gameState.activeIds.indexOf(obj.id),1)
       }
+      playSoundEffect("click")
       tick()
     }
   }
@@ -1056,6 +1057,7 @@ class Plr {
       this.dustTargetY = this.previousY
       this.hasMovedOrWaited = true
       tick()
+      playSoundEffect("step")
     }
     else {
       this.targetX = this.previousX
@@ -1095,13 +1097,19 @@ class Plr {
 
     for (let button of Spel.buttons) {
       if (button.x == this.targetX && button.y == this.targetY) {
+        if (!button.pressed) {
+          playSoundEffect("click")
+        }
         button.pressed = true
       }
     }
 
     for (let exit of Spel.exits) {
       if (objectOverlapsCell(exit,this.targetX,this.targetY)) {
-        Spel.LEVELCOMPLETE = true
+        if (!Spel.LEVELCOMPLETE) {
+          Spel.LEVELCOMPLETE = true
+          playSoundEffect("win")
+        }
       }
     }
 
@@ -1120,6 +1128,7 @@ class Plr {
     if (Hazard) {
       Spel.GAMEOVER = true
       playSoundEffect("zap")
+      playSoundEffect("hurt")
       return
     }
 
@@ -1127,6 +1136,7 @@ class Plr {
       for (const obj of objectArray) {
         if (obj.canCollide && obj.layer == this.layer && objectOverlapsCell(obj, this.targetX, this.targetY)) {
           Spel.GAMEOVER = true
+          playSoundEffect("hurt")
           return
         }
       }
@@ -1509,6 +1519,7 @@ class TextButton {
       this.mouseWasHeld = leftPressed
 
       if (clicked) {
+        playSoundEffect("buttonSelect")
         this.action()
       }
     } else {
@@ -1580,6 +1591,43 @@ class StartButton extends TextButton {
     this.hidden = (Spel.MODE !== 1)
 
     super.update()
+  }
+
+  state() {
+
+    if (this.clickable && !this.hidden) {
+      this.hoverCheck()
+
+      const leftPressed = mouseIsPressed && mouseButton === LEFT
+
+      if (!this.mouseWasHeld && leftPressed && this.hovering) {
+        this.pressedInside = this.hovering
+      } else if (!this.hovering) {
+        this.pressedInside = false
+      }
+
+      if (this.hovering && leftPressed && this.pressedInside) {
+        this.spriteIndex = 2
+      } else if (this.hovering) {
+        this.spriteIndex = 1
+      } else {
+        this.spriteIndex = 0
+      }
+
+      const clicked = !leftPressed && this.mouseWasHeld && this.pressedInside && this.hovering
+
+      if (!leftPressed) {
+        this.pressedInside = false
+      }
+      this.mouseWasHeld = leftPressed
+
+      if (clicked) {
+        this.action()
+      }
+    } else {
+      this.spriteIndex = 3
+    }
+
   }
 
   teken() {
@@ -1689,7 +1737,7 @@ class BackButton extends TextButton {
 
 class LevelButton extends TextButton {
   constructor(x,y,lvl) {
-    super(x,y,Spel.gridSize*5*1.2,Spel.gridSize*3.5*1.2)
+    super(x,y,Spel.gridSize*5*1.5,Spel.gridSize*3.5*1.5)
     this.level = lvl
   }
 
@@ -1914,7 +1962,7 @@ class Spel {
 function preload() {
   let children
   
-  children = 9
+  children = 7
   for (var a=0;a<children;a++) {
     var json = loadJSON('JS/spelAssets/levels/' + a + '.json')
     Spel.levels.push(json)
@@ -2164,6 +2212,12 @@ function preload() {
     "countdown1": loadSound('JS/spelAssets/sounds/effects/countdown1.wav'),
     "explosion": loadSound('JS/spelAssets/sounds/effects/explosion.wav'),
     "zap": loadSound('JS/spelAssets/sounds/effects/zap.wav'),
+    "hurt": loadSound('JS/spelAssets/sounds/effects/hurt.mp3'),
+    "buttonSelect": loadSound('JS/spelAssets/sounds/effects/buttonSelect.mp3'),
+    "win": loadSound('JS/spelAssets/sounds/effects/win.mp3'),
+    "step": loadSound('JS/spelAssets/sounds/effects/step.wav'),
+    "click": loadSound('JS/spelAssets/sounds/effects/click.wav'),
+    "undo": loadSound('JS/spelAssets/sounds/effects/undo.wav')
   }
 
   Spel.arrowPNG = loadImage('JS/spelAssets/arrow.png')
@@ -2200,10 +2254,10 @@ function setup() {
   Spel.backButton = new BackButton(Spel.gridSize*3.5,Spel.gridSize*1.25)
   // Spel.questionMarkButton = new QuestionMarkButton(width-Spel.gridSize*0.75,height-Spel.gridSize*0.75)
   Spel.textButtons.push(Spel.nextLevelButton, Spel.startButton, Spel.menuStartButton, Spel.levelSelectButton, Spel.menuButton, Spel.backButton, Spel.levelEditorButton)
-  let xAmount = 4
+  let xAmount = 3
   let yAmount = 2
-  let buttonWidth = Spel.gridSize*5*1.2
-  let buttonHeight = Spel.gridSize*3.5*1.2
+  let buttonWidth = Spel.gridSize*5*1.5
+  let buttonHeight = Spel.gridSize*3.5*1.5
   let xSpacing = 50
   let ySpacing = 50
   let lvl = 1
@@ -2331,15 +2385,34 @@ function playSoundEffect(name) {
 
   if (name == "explosion") {
     effect.setVolume(0.5)
-  } else {
+  } else if (name == 'countdown1' || name == 'countdown2' || name == 'countdown3' || name == 'countdown4' || name == 'countdown5') {
     effect.setVolume(0.1)
+  } else if (name == 'hurt') {
+    effect.setVolume(0.2)
+  } else if (name == 'buttonSelect') {
+    effect.setVolume(0.075)
+    effect.rate(0.45)
+  } else if (name == 'zap') {
+    effect.setVolume(0.2)
+  } else if (name == 'undo') {
+    effect.setVolume(0.5)
+    effect.rate(random(0.8,1.2))
+  } else {
+    effect.setVolume(0.3)
+  }
+  if (name == "step") {
+    effect.rate(random(0.8,1.2))
+    effect.setVolume(0.4)
   }
   effect.stop()
   effect.play()
 }
 
 function stopSoundEffects() {
-  for (const effect of Object.values(Spel.soundEffects)) {
+  for (const [name, effect] of Object.entries(Spel.soundEffects)) {
+    if (name == "buttonSelect") {
+      continue
+    }
     if (effect.isPlaying()) {
       effect.stop()
     }
@@ -3240,6 +3313,11 @@ function undo() {
   Spel.plr.winAnimationTick = 0
   Spel.gameStates.pop()
   const previousState = Spel.gameStates[Spel.gameStates.length-1]
+  const interactionStateChanged = Spel.buttons.some((button, index) =>
+    button.pressed !== previousState.buttonStates[index].pressed
+  ) || Spel.switches.some(obj =>
+    Spel.gameState.activeIds.includes(obj.id) !== previousState.activeIds.includes(obj.id)
+  )
   Spel.gameState.activeIds = [...previousState.activeIds]
   Spel.gameState.movesBeforeInterval = previousState.movesBeforeInterval
   previousState.fuseStates.forEach((state, index) => {
@@ -3254,6 +3332,9 @@ function undo() {
   previousState.buttonStates.forEach((state, index) => {
     Spel.buttons[index].pressed = state.pressed
   })
+  if (interactionStateChanged) {
+    playSoundEffect("click")
+  }
   previousState.elecOrbStates.forEach((state, index) => {
     let orb = Spel.elecOrbs[index]
     if (!orb) {
@@ -3303,6 +3384,8 @@ function undo() {
   if (wasGameOver) {
     fadeMusicBackIn()
   }
+  playSoundEffect("step")
+  playSoundEffect("undo")
 }
 
 function keyPressed(event) {
