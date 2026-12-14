@@ -1964,263 +1964,263 @@ function preload() {
   
   children = 7
   for (var a=0;a<children;a++) {
-    var json = loadJSON('JS/spelAssets/levels/' + a + '.json')
+    var json = loadJSON('JS/ESCAPEPROTOCOL/spelAssets/levels/' + a + '.json')
     Spel.levels.push(json)
   }
 
   children = 7
   for (var a=0;a<children;a++) {
-    var png = loadImage('JS/spelAssets/sprites/dynamite/' + a + '.png')
+    var png = loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/dynamite/' + a + '.png')
     Spel.dynamiteSprites.push(png)
   }
 
   children = 3
   for (var a=0;a<children;a++) {
-    var png = loadImage('JS/spelAssets/sprites/elecOrb/' + a + '.png')
+    var png = loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/elecOrb/' + a + '.png')
     Spel.elecOrbSprites.push(png)
   }
 
   children = 4
   for (var a=0;a<children;a++) {
-    var png = loadImage('JS/spelAssets/sprites/tileHighlight/' + a + '.png')
+    var png = loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/tileHighlight/' + a + '.png')
     Spel.tileHighlightSprites.push(png)
   }
 
   children = 8
   for (var a=0;a<children;a++) {
-    var png = loadImage('JS/spelAssets/sprites/door/' + a + '.png')
+    var png = loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/door/' + a + '.png')
     Spel.doorSprites.push(png)
   }
 
   children = 8
   for (var a=0;a<children;a++) {
-    var png = loadImage('JS/spelAssets/sprites/entrance/' + a + '.png')
+    var png = loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/entrance/' + a + '.png')
     Spel.entranceSprites.push(png)
   }
 
   children = 8
   for (var a=0;a<children;a++) {
-    var png = loadImage('JS/spelAssets/sprites/exit/' + a + '.png')
+    var png = loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/exit/' + a + '.png')
     Spel.exitSprites.push(png)
   }
 
   children = 2
   for (var a=0;a<children;a++) {
-    var png = loadImage('JS/spelAssets/sprites/button/' + a + '.png')
+    var png = loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/button/' + a + '.png')
     Spel.buttonSprites.push(png)
   }
 
   children = 4
   for (var a=0;a<children;a++) {
-    var png = loadImage('JS/spelAssets/sprites/nextLevelButton/' + a + '.png')
+    var png = loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/nextLevelButton/' + a + '.png')
     Spel.nextLevelButtonSprites.push(png)
   }
 
   children = 4
   for (var a=0;a<children;a++) {
-    var png = loadImage('JS/spelAssets/sprites/startButton/' + a + '.png')
+    var png = loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/startButton/' + a + '.png')
     Spel.startButtonSprites.push(png)
   }
 
   children = 3
   for (var a=0;a<children;a++) {
-    var png = loadImage('JS/spelAssets/sprites/menuStartButton/' + a + '.png')
+    var png = loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/menuStartButton/' + a + '.png')
     Spel.menuStartButtonSprites.push(png)
   }
 
   children = 3
   for (var a=0;a<children;a++) {
-    var png = loadImage('JS/spelAssets/sprites/levelSelectButton/' + a + '.png')
+    var png = loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/levelSelectButton/' + a + '.png')
     Spel.levelSelectButtonSprites.push(png)
   }
 
   children = 2
   for (var a=0;a<children;a++) {
-    var png = loadImage('JS/spelAssets/sprites/tile/' + a + '.png')
+    var png = loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/tile/' + a + '.png')
     Spel.tileSprites.push(png)
   }
 
   children = 1
   for (var a=0;a<children;a++) {
-    var png = loadImage('JS/spelAssets/sprites/obstruction/' + a + '.png')
+    var png = loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/obstruction/' + a + '.png')
     Spel.obstructionSprites.push(png)
   }
 
   children = 3
   for (var a=0;a<children;a++) {
-    var png = loadImage('JS/spelAssets/sprites/backButton/' + a + '.png')
+    var png = loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/backButton/' + a + '.png')
     Spel.backButtonSprites.push(png)
   }
 
   children = 3
   for (var a=0;a<children;a++) {
-    var png = loadImage('JS/spelAssets/sprites/menuButton/' + a + '.png')
+    var png = loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/menuButton/' + a + '.png')
     Spel.menuButtonSprites.push(png)
   }
 
   children = 3
   for (var a=0;a<children;a++) {
-    var png = loadImage('JS/spelAssets/sprites/levelButton/' + a + '.png')
+    var png = loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/levelButton/' + a + '.png')
     Spel.levelButtonSprites.push(png)
   }
 
   children = 10
   for (var a=0;a<children;a++) {
-    var png = loadImage('JS/spelAssets/sprites/numbers/' + a + '.png')
+    var png = loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/numbers/' + a + '.png')
     Spel.numberSprites.push(png)
   }
 
   children = 3
   for (var a=0;a<children;a++) {
-    var png = loadImage('JS/spelAssets/sprites/questionMarkButton/' + a + '.png')
+    var png = loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/questionMarkButton/' + a + '.png')
     Spel.questionMarkSprites.push(png)
   }
 
   children = 3
   for (var a=0;a<children;a++) {
-    var png = loadImage('JS/spelAssets/sprites/levelEditorButton/' + a + '.png')
+    var png = loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/levelEditorButton/' + a + '.png')
     Spel.levelEditorButtonSprites.push(png)
   }
 
   children = 7
   for (var a=0;a<children;a++) {
-    var png = loadImage('JS/spelAssets/sprites/indicators/' + a + '.png')
+    var png = loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/indicators/' + a + '.png')
     Spel.indicatorSprites.push(png)
   }
 
   children = 7
   for (var a=0;a<children;a++) {
-    var png = loadImage('JS/spelAssets/sprites/sensorIndicators/' + a + '.png')
+    var png = loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/sensorIndicators/' + a + '.png')
     Spel.sensorIndicatorSprites.push(png)
   }
 
   Spel.sensorSprites = {
-    "0": loadImage('JS/spelAssets/sprites/sensors/0.png'),
-    "0-charged": loadImage('JS/spelAssets/sprites/sensors/0-charged.png'),
-    "1": loadImage('JS/spelAssets/sprites/sensors/1.png'),
-    "1-charged": loadImage('JS/spelAssets/sprites/sensors/1-charged.png'),
-    "2": loadImage('JS/spelAssets/sprites/sensors/2.png'),
-    "2-charged": loadImage('JS/spelAssets/sprites/sensors/2-charged.png'),
-    "3": loadImage('JS/spelAssets/sprites/sensors/3.png'),
-    "3-charged": loadImage('JS/spelAssets/sprites/sensors/3-charged.png'),
-    "4": loadImage('JS/spelAssets/sprites/sensors/4.png'),
-    "4-charged": loadImage('JS/spelAssets/sprites/sensors/4-charged.png'),
-    "5": loadImage('JS/spelAssets/sprites/sensors/5.png'),
-    "5-charged": loadImage('JS/spelAssets/sprites/sensors/5-charged.png'),
-    "6": loadImage('JS/spelAssets/sprites/sensors/6.png'),
-    "6-charged": loadImage('JS/spelAssets/sprites/sensors/6-charged.png')
+    "0": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/sensors/0.png'),
+    "0-charged": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/sensors/0-charged.png'),
+    "1": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/sensors/1.png'),
+    "1-charged": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/sensors/1-charged.png'),
+    "2": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/sensors/2.png'),
+    "2-charged": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/sensors/2-charged.png'),
+    "3": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/sensors/3.png'),
+    "3-charged": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/sensors/3-charged.png'),
+    "4": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/sensors/4.png'),
+    "4-charged": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/sensors/4-charged.png'),
+    "5": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/sensors/5.png'),
+    "5-charged": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/sensors/5-charged.png'),
+    "6": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/sensors/6.png'),
+    "6-charged": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/sensors/6-charged.png')
   }
 
   Spel.switchSprites = {
-    "0": loadImage('JS/spelAssets/sprites/switch/0.png'),
-    "0-highlighted": loadImage('JS/spelAssets/sprites/switch/0-highlighted.png'),
-    "1": loadImage('JS/spelAssets/sprites/switch/1.png'),
-    "1-highlighted": loadImage('JS/spelAssets/sprites/switch/1-highlighted.png')
+    "0": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/switch/0.png'),
+    "0-highlighted": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/switch/0-highlighted.png'),
+    "1": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/switch/1.png'),
+    "1-highlighted": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/switch/1-highlighted.png')
   }
 
   Spel.laserCannonSprites = {
-    "0": loadImage('JS/spelAssets/sprites/laserCannon/0.png'),
-    "0-charged": loadImage('JS/spelAssets/sprites/laserCannon/0-charged.png'),
-    "1": loadImage('JS/spelAssets/sprites/laserCannon/1.png'),
-    "1-charged": loadImage('JS/spelAssets/sprites/laserCannon/1-charged.png'),
-    "2": loadImage('JS/spelAssets/sprites/laserCannon/2.png'),
-    "2-charged": loadImage('JS/spelAssets/sprites/laserCannon/2-charged.png'),
-    "3": loadImage('JS/spelAssets/sprites/laserCannon/3.png'),
-    "3-charged": loadImage('JS/spelAssets/sprites/laserCannon/3-charged.png'),
-    "4": loadImage('JS/spelAssets/sprites/laserCannon/4.png'),
-    "4-charged": loadImage('JS/spelAssets/sprites/laserCannon/4-charged.png'),
-    "5": loadImage('JS/spelAssets/sprites/laserCannon/5.png'),
-    "5-charged": loadImage('JS/spelAssets/sprites/laserCannon/5-charged.png'),
-    "6": loadImage('JS/spelAssets/sprites/laserCannon/6.png'),
-    "6-charged": loadImage('JS/spelAssets/sprites/laserCannon/6-charged.png')
+    "0": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/laserCannon/0.png'),
+    "0-charged": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/laserCannon/0-charged.png'),
+    "1": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/laserCannon/1.png'),
+    "1-charged": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/laserCannon/1-charged.png'),
+    "2": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/laserCannon/2.png'),
+    "2-charged": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/laserCannon/2-charged.png'),
+    "3": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/laserCannon/3.png'),
+    "3-charged": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/laserCannon/3-charged.png'),
+    "4": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/laserCannon/4.png'),
+    "4-charged": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/laserCannon/4-charged.png'),
+    "5": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/laserCannon/5.png'),
+    "5-charged": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/laserCannon/5-charged.png'),
+    "6": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/laserCannon/6.png'),
+    "6-charged": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/laserCannon/6-charged.png')
   }
 
   Spel.electricitySprites = {
-    "0": loadImage('JS/spelAssets/sprites/electricity/0.png'),
-    "0-corner": loadImage('JS/spelAssets/sprites/electricity/0-corner.png'),
-    "1": loadImage('JS/spelAssets/sprites/electricity/1.png'),
-    "1-corner": loadImage('JS/spelAssets/sprites/electricity/1-corner.png'),
-    "2": loadImage('JS/spelAssets/sprites/electricity/2.png'),
-    "2-corner": loadImage('JS/spelAssets/sprites/electricity/2-corner.png'),
-    "3": loadImage('JS/spelAssets/sprites/electricity/3.png'),
-    "3-corner": loadImage('JS/spelAssets/sprites/electricity/3-corner.png'),
+    "0": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/electricity/0.png'),
+    "0-corner": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/electricity/0-corner.png'),
+    "1": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/electricity/1.png'),
+    "1-corner": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/electricity/1-corner.png'),
+    "2": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/electricity/2.png'),
+    "2-corner": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/electricity/2-corner.png'),
+    "3": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/electricity/3.png'),
+    "3-corner": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/electricity/3-corner.png'),
   }
 
   Spel.wireSprites = {
-    "horizontal": loadImage('JS/spelAssets/sprites/wire/horizontal.png'),
-    "vertical": loadImage('JS/spelAssets/sprites/wire/vertical.png'),
-    "top-left": loadImage('JS/spelAssets/sprites/wire/top-left.png'),
-    "top-right": loadImage('JS/spelAssets/sprites/wire/top-right.png'),
-    "bottom-left": loadImage('JS/spelAssets/sprites/wire/bottom-left.png'),
-    "bottom-right": loadImage('JS/spelAssets/sprites/wire/bottom-right.png'),
-    "left-end": loadImage('JS/spelAssets/sprites/wire/left-end.png'),
-    "right-end": loadImage('JS/spelAssets/sprites/wire/right-end.png'),
-    "top-end": loadImage('JS/spelAssets/sprites/wire/top-end.png'),
-    "bottom-end": loadImage('JS/spelAssets/sprites/wire/bottom-end.png'),
-    "horizontal-charged": loadImage('JS/spelAssets/sprites/wire/horizontal-charged.png'),
-    "vertical-charged": loadImage('JS/spelAssets/sprites/wire/vertical-charged.png'),
-    "top-left-charged": loadImage('JS/spelAssets/sprites/wire/top-left-charged.png'),
-    "top-right-charged": loadImage('JS/spelAssets/sprites/wire/top-right-charged.png'),
-    "bottom-left-charged": loadImage('JS/spelAssets/sprites/wire/bottom-left-charged.png'),
-    "bottom-right-charged": loadImage('JS/spelAssets/sprites/wire/bottom-right-charged.png'),
-    "left-end-charged": loadImage('JS/spelAssets/sprites/wire/left-end-charged.png'),
-    "right-end-charged": loadImage('JS/spelAssets/sprites/wire/right-end-charged.png'),
-    "top-end-charged": loadImage('JS/spelAssets/sprites/wire/top-end-charged.png'),
-    "bottom-end-charged": loadImage('JS/spelAssets/sprites/wire/bottom-end-charged.png'),
+    "horizontal": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/wire/horizontal.png'),
+    "vertical": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/wire/vertical.png'),
+    "top-left": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/wire/top-left.png'),
+    "top-right": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/wire/top-right.png'),
+    "bottom-left": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/wire/bottom-left.png'),
+    "bottom-right": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/wire/bottom-right.png'),
+    "left-end": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/wire/left-end.png'),
+    "right-end": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/wire/right-end.png'),
+    "top-end": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/wire/top-end.png'),
+    "bottom-end": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/wire/bottom-end.png'),
+    "horizontal-charged": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/wire/horizontal-charged.png'),
+    "vertical-charged": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/wire/vertical-charged.png'),
+    "top-left-charged": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/wire/top-left-charged.png'),
+    "top-right-charged": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/wire/top-right-charged.png'),
+    "bottom-left-charged": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/wire/bottom-left-charged.png'),
+    "bottom-right-charged": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/wire/bottom-right-charged.png'),
+    "left-end-charged": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/wire/left-end-charged.png'),
+    "right-end-charged": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/wire/right-end-charged.png'),
+    "top-end-charged": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/wire/top-end-charged.png'),
+    "bottom-end-charged": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/wire/bottom-end-charged.png'),
   }
 
   Spel.laserBeamSprites = {
-    "0-body": loadImage('JS/spelAssets/sprites/laserBeam/0-body.png'),
-    "1-body": loadImage('JS/spelAssets/sprites/laserBeam/1-body.png'),
-    "2-body": loadImage('JS/spelAssets/sprites/laserBeam/2-body.png'),
-    "3-body": loadImage('JS/spelAssets/sprites/laserBeam/3-body.png'),
-    "4-body": loadImage('JS/spelAssets/sprites/laserBeam/4-body.png'),
-    "0-end": loadImage('JS/spelAssets/sprites/laserBeam/0-end.png'),
-    "1-end": loadImage('JS/spelAssets/sprites/laserBeam/1-end.png'),
-    "2-end": loadImage('JS/spelAssets/sprites/laserBeam/2-end.png'),
-    "3-end": loadImage('JS/spelAssets/sprites/laserBeam/3-end.png'),
-    "4-end": loadImage('JS/spelAssets/sprites/laserBeam/4-end.png'),
+    "0-body": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/laserBeam/0-body.png'),
+    "1-body": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/laserBeam/1-body.png'),
+    "2-body": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/laserBeam/2-body.png'),
+    "3-body": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/laserBeam/3-body.png'),
+    "4-body": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/laserBeam/4-body.png'),
+    "0-end": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/laserBeam/0-end.png'),
+    "1-end": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/laserBeam/1-end.png'),
+    "2-end": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/laserBeam/2-end.png'),
+    "3-end": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/laserBeam/3-end.png'),
+    "4-end": loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/laserBeam/4-end.png'),
   }
 
   Spel.playerSprites = {
-    "0-bottom" : loadImage('JS/spelAssets/sprites/player/0-bottom.png'),
-    "0-top" : loadImage('JS/spelAssets/sprites/player/0-top.png'),
-    "0-left" : loadImage('JS/spelAssets/sprites/player/0-left.png'),
-    "0-right" : loadImage('JS/spelAssets/sprites/player/0-right.png'),
-    "1-bottom" : loadImage('JS/spelAssets/sprites/player/1-bottom.png'),
-    "1-top" : loadImage('JS/spelAssets/sprites/player/1-top.png'),
-    "1-left" : loadImage('JS/spelAssets/sprites/player/1-left.png'),
-    "1-right" : loadImage('JS/spelAssets/sprites/player/1-right.png'),
-    "0-dead" : loadImage('JS/spelAssets/sprites/player/0-dead.png'),
-    "1-dead" : loadImage('JS/spelAssets/sprites/player/1-dead.png'),
-    "2-dead" : loadImage('JS/spelAssets/sprites/player/2-dead.png'),
-    "3-dead" : loadImage('JS/spelAssets/sprites/player/3-dead.png'),
+    "0-bottom" : loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/player/0-bottom.png'),
+    "0-top" : loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/player/0-top.png'),
+    "0-left" : loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/player/0-left.png'),
+    "0-right" : loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/player/0-right.png'),
+    "1-bottom" : loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/player/1-bottom.png'),
+    "1-top" : loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/player/1-top.png'),
+    "1-left" : loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/player/1-left.png'),
+    "1-right" : loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/player/1-right.png'),
+    "0-dead" : loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/player/0-dead.png'),
+    "1-dead" : loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/player/1-dead.png'),
+    "2-dead" : loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/player/2-dead.png'),
+    "3-dead" : loadImage('JS/ESCAPEPROTOCOL/spelAssets/sprites/player/3-dead.png'),
   }
 
   Spel.backgroundMusic = {
-    "menu": loadSound('JS/spelAssets/sounds/background/Menu.mp3'),
-    "levelEditor": loadSound('JS/spelAssets/sounds/background/LevelEditor.mp3'),
-    "gameCalm": loadSound('JS/spelAssets/sounds/background/GameCalm.mp3'),
-    "gameIntense": loadSound('JS/spelAssets/sounds/background/GameIntense.mp3'),
+    "menu": loadSound('JS/ESCAPEPROTOCOL/spelAssets/sounds/background/Menu.mp3'),
+    "levelEditor": loadSound('JS/ESCAPEPROTOCOL/spelAssets/sounds/background/LevelEditor.mp3'),
+    "gameCalm": loadSound('JS/ESCAPEPROTOCOL/spelAssets/sounds/background/GameCalm.mp3'),
+    "gameIntense": loadSound('JS/ESCAPEPROTOCOL/spelAssets/sounds/background/GameIntense.mp3'),
   }
 
   Spel.soundEffects = {
-    "countdown5": loadSound('JS/spelAssets/sounds/effects/countdown5.wav'),
-    "countdown4": loadSound('JS/spelAssets/sounds/effects/countdown4.wav'),
-    "countdown3": loadSound('JS/spelAssets/sounds/effects/countdown3.wav'),
-    "countdown2": loadSound('JS/spelAssets/sounds/effects/countdown2.wav'),
-    "countdown1": loadSound('JS/spelAssets/sounds/effects/countdown1.wav'),
-    "explosion": loadSound('JS/spelAssets/sounds/effects/explosion.wav'),
-    "zap": loadSound('JS/spelAssets/sounds/effects/zap.wav'),
-    "hurt": loadSound('JS/spelAssets/sounds/effects/hurt.mp3'),
-    "buttonSelect": loadSound('JS/spelAssets/sounds/effects/buttonSelect.mp3'),
-    "win": loadSound('JS/spelAssets/sounds/effects/win.mp3'),
-    "step": loadSound('JS/spelAssets/sounds/effects/step.wav'),
-    "click": loadSound('JS/spelAssets/sounds/effects/click.wav'),
-    "undo": loadSound('JS/spelAssets/sounds/effects/undo.wav')
+    "countdown5": loadSound('JS/ESCAPEPROTOCOL/spelAssets/sounds/effects/countdown5.wav'),
+    "countdown4": loadSound('JS/ESCAPEPROTOCOL/spelAssets/sounds/effects/countdown4.wav'),
+    "countdown3": loadSound('JS/ESCAPEPROTOCOL/spelAssets/sounds/effects/countdown3.wav'),
+    "countdown2": loadSound('JS/ESCAPEPROTOCOL/spelAssets/sounds/effects/countdown2.wav'),
+    "countdown1": loadSound('JS/ESCAPEPROTOCOL/spelAssets/sounds/effects/countdown1.wav'),
+    "explosion": loadSound('JS/ESCAPEPROTOCOL/spelAssets/sounds/effects/explosion.wav'),
+    "zap": loadSound('JS/ESCAPEPROTOCOL/spelAssets/sounds/effects/zap.wav'),
+    "hurt": loadSound('JS/ESCAPEPROTOCOL/spelAssets/sounds/effects/hurt.mp3'),
+    "buttonSelect": loadSound('JS/ESCAPEPROTOCOL/spelAssets/sounds/effects/buttonSelect.mp3'),
+    "win": loadSound('JS/ESCAPEPROTOCOL/spelAssets/sounds/effects/win.mp3'),
+    "step": loadSound('JS/ESCAPEPROTOCOL/spelAssets/sounds/effects/step.wav'),
+    "click": loadSound('JS/ESCAPEPROTOCOL/spelAssets/sounds/effects/click.wav'),
+    "undo": loadSound('JS/ESCAPEPROTOCOL/spelAssets/sounds/effects/undo.wav')
   }
 
-  Spel.arrowPNG = loadImage('JS/spelAssets/arrow.png')
+  Spel.arrowPNG = loadImage('JS/ESCAPEPROTOCOL/spelAssets/arrow.png')
 }
 
 function setup() {
