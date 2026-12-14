@@ -29,7 +29,7 @@
     "class": "Door",
     "gridX": 17,
     "gridY": 6,
-    "orientation": "right",
+    "orientation": "left",
     "id": 1,
     "normallyActive": false
   },

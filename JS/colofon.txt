@@ -113,27 +113,6 @@ Game geïnspireerd door Circuit Breaker van SP1CYHAM
         static editorSave = null
         static playtesting = false
         static activeField = null
-        static editorMessage = ""
-        static editorMessageSetAt = 0
-        static editorMessageDuration = 0
-        static placementHint = ""
-        static placementHintSetAt = 0
-        static placementHintDuration = 2000
-        static tooltipInterval = 15000
-        static tooltipIndex = 0
-        static tooltipShownAt = 0
-        static editorTooltips = [
-            "TIP: Drag a .json file onto the game to load a level.",
-            "TIP: Press [TAB] to cycle between these faster!",
-            "TIP: Hold [SPACE] to show only the layer you're working on!",
-            "TIP: Dont be afraid to close the editor at any time, your progress will be saved!",
-            "TIP: Liking the game so far? Great! That means a good grade for me! :)",
-            "TIP: When drawing a fuse, try testing out the pathfinding by clicking an empty cell and seeing if the fuse can reach it!",
-            "FUN FACT: This was originally gonna be a 2D platformer, but I found another game and got inspired to make this instead.",
-            "TIP: Try changing the Name, Wire limit and Interval of the level!",
-            "FUN FACT: This editor was only going to be for me to make levels for the game, but I thought why not make it a feature!?",
-            "IMPORTANT: Blowing up the room is required! (There's no actual reason)",
-        ]
         static previewLayer = 1
         static confirmNewUntil = 0
         }
@@ -456,39 +435,6 @@ function getEditorMessage() {
   return Spel.editorTooltips[Spel.tooltipIndex]
 }
 
-function showPlacementHint(message) {
-  Spel.placementHint = message
-  Spel.placementHintSetAt = millis()
-}
-
-function drawPlacementHint() {
-  if (!Spel.placementHint || millis() - Spel.placementHintSetAt >= Spel.placementHintDuration) {
-    Spel.placementHint = ""
-    return
-  }
-
-  push()
-    textAlign(CENTER,CENTER)
-    textSize(14)
-    const padding = 8
-    const boxWidth = textWidth(Spel.placementHint) + padding*2
-    const boxHeight = 24
-    const x = constrain(mouseX,boxWidth/2+4,width-boxWidth/2-4)
-    const y = max(boxHeight/2+4,mouseY-boxHeight)
-    noStroke()
-    fill(5,10,15,230)
-    rect(x-boxWidth/2,y-boxHeight/2,boxWidth,boxHeight,4)
-    fill(255)
-    text(Spel.placementHint,x,y)
-  pop()
-}
-
-function nextTooltip() {
-  Spel.editorMessage = ""
-  Spel.tooltipIndex = (Spel.tooltipIndex + 1) % Spel.editorTooltips.length
-  Spel.tooltipShownAt = millis()
-}
-
 function drawEditorText() {
   const top = Spel.heightOffset + Spel.gridHeight*Spel.gridSize
   let info = ""
@@ -665,6 +611,9 @@ function importLevel(file) {
 
 
 
+
+
+
 Music fade out created by Copilot
 "Make the music fade out and lower its pitch when the player dies"
 OUTPUT:
@@ -705,3 +654,23 @@ function updateDeathMusicFade() {
     Spel.deathMusicFadeCompleted = true
   }
 }
+
+
+
+
+
+
+
+Opening created by Copilot
+"Make the borders move outwards when pressing a key to continue"
+OUTPUT: 
+  let progress = Math.min((millis()-Spel.menuBorderTransitionStartedAt)/700, 1)
+  let borderProgress = 1-Math.pow(1-progress, 3)
+  let borderHeight = 75*Spel.gridScale
+  let panelHeight = borderHeight+Math.max(0,height/2-borderHeight)*(1-borderProgress)
+  push()
+    fill(0,0,0)
+    noStroke()
+    rect(0,0,width,panelHeight)
+    rect(0,height-panelHeight,width,panelHeight)
+  pop()

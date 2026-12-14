@@ -960,7 +960,7 @@ class Plr {
         stroke(5,10,15)
         strokeWeight(3*Spel.gridScale)
         fill(255)
-        text("[E] to interact",this.x+this.width/2,this.y-3*Spel.gridScale)
+        text("[E] to interact",this.x+this.width/2,this.y-3*Spel.gridScale+sin(frameCount))
       pop()
     }
 
@@ -968,11 +968,23 @@ class Plr {
       push()
         textAlign(CENTER,BOTTOM)
         textStyle(BOLD)
-        textSize(20*Spel.gridScale)
+        textSize(25*Spel.gridScale)
         stroke(5,10,15)
-        strokeWeight(3*Spel.gridScale)
+        strokeWeight(4*Spel.gridScale)
         fill(255)
-        text("[SPACE] to wait",this.x+this.width/2,this.y-3*Spel.gridScale)
+        text("[SPACE] to wait",this.x+this.width/2,this.y-3*Spel.gridScale+sin(frameCount))
+      pop()
+    }
+
+    if (Spel.level.currentLevel == 1 && !this.hasMovedOrWaited) {
+      push()
+        textAlign(CENTER,CENTER)
+        textStyle(BOLD)
+        textSize(30*Spel.gridScale)
+        stroke(5,10,15)
+        strokeWeight(4*Spel.gridScale)
+        fill(255,255,255,0.75)
+        text("[WASD]/[ARROW KEYS] to move",Spel.gridWith*Spel.gridSize/2,Spel.gridHeight*Spel.gridSize/2-Spel.gridSize/2+sin(frameCount))
       pop()
     }
   }
@@ -1765,12 +1777,15 @@ class Spel {
   static gridWith = 28
   static gridHeight = 16
   static keyBaseCooldown = 0.03
+  static keyRepeatInterval = 0.15
   static keyCooldown = 0
+  static heldMoveCooldown = 0
   static MODE = 0
   static GAMEOVER = false
   static LEVELCOMPLETE = false
   static LEVELEDITOR = false
   static hasContinued = false
+  static menuBorderTransitionStartedAt = null
   static deathMusicFadeStartedAt = null
   static deathMusicFadeCompleted = false
   static deathMusicFadeTracks = []
@@ -1884,11 +1899,12 @@ class Spel {
     "TIP: Hold [SPACE] to show only the layer you're working on!",
     "TIP: Dont be afraid to close the editor at any time, your progress will be saved!",
     "TIP: Liking the game so far? Great! That means a good grade for me! :)",
-    "TIP: When drawing a fuse, try testing out the pathfinding by clicking an empty cell and seeing if the fuse can reach it!",
+    "TIP: When drawing the wire, try testing out the pathfinding by clicking an empty cell and seeing if the wire can reach it!",
     "FUN FACT: This was originally gonna be a 2D platformer, but I found another game and got inspired to make this instead.",
     "TIP: Try changing the Name, Wire limit and Interval of the level!",
     "FUN FACT: This editor was only going to be for me to make levels for the game, but I thought why not make it a feature!?",
-    "IMPORTANT: Blowing up the room is required! (There's no actual reason)",
+    "TIP: You can hold down the movement keys!",
+    "IMPORTANT: Blowing up the room is required!",
   ]
   static previewLayer = 1
   static confirmNewUntil = 0
@@ -1898,7 +1914,7 @@ class Spel {
 function preload() {
   let children
   
-  children = 7
+  children = 9
   for (var a=0;a<children;a++) {
     var json = loadJSON('JS/spelAssets/levels/' + a + '.json')
     Spel.levels.push(json)
@@ -2182,10 +2198,10 @@ function setup() {
   Spel.levelEditorButton = new LevelEditorButton(width/2,height/2+Spel.gridSize*5)
   Spel.menuButton = new MenuButton(width-Spel.gridSize*3.5,Spel.gridSize*1.25)
   Spel.backButton = new BackButton(Spel.gridSize*3.5,Spel.gridSize*1.25)
-  Spel.questionMarkButton = new QuestionMarkButton(width-Spel.gridSize*0.75,height-Spel.gridSize*0.75)
-  Spel.textButtons.push(Spel.nextLevelButton, Spel.startButton, Spel.menuStartButton, Spel.levelSelectButton, Spel.menuButton, Spel.backButton, Spel.questionMarkButton, Spel.levelEditorButton)
+  // Spel.questionMarkButton = new QuestionMarkButton(width-Spel.gridSize*0.75,height-Spel.gridSize*0.75)
+  Spel.textButtons.push(Spel.nextLevelButton, Spel.startButton, Spel.menuStartButton, Spel.levelSelectButton, Spel.menuButton, Spel.backButton, Spel.levelEditorButton)
   let xAmount = 4
-  let yAmount = 3
+  let yAmount = 2
   let buttonWidth = Spel.gridSize*5*1.2
   let buttonHeight = Spel.gridSize*3.5*1.2
   let xSpacing = 50
@@ -2302,6 +2318,7 @@ function updateDeathMusicFade() {
 }
 
 function startMusic() {
+  Spel.menuBorderTransitionStartedAt = millis()
   Spel.hasContinued = true
   switchBackgroundMusic(Spel.MODE)
 }
@@ -2315,7 +2332,7 @@ function playSoundEffect(name) {
   if (name == "explosion") {
     effect.setVolume(0.5)
   } else {
-    effect.setVolume(0.2)
+    effect.setVolume(0.1)
   }
   effect.stop()
   effect.play()
@@ -2350,10 +2367,14 @@ function draw() {
     textButton.teken()
   }
 
+  if (Spel.MODE == 0) {
+    drawMenuBorders()
+  }
+
 }
 
 function pressAnyKeyToContinue() {
-  background(57,52,72)
+  background(0,0,0)
   push()
     textAlign(CENTER,CENTER)
     textStyle(BOLD)
@@ -2388,9 +2409,6 @@ function menu() {
   let xOffset = 0
   let yOffset = sin(frameCount)*10
   push()
-    fill(0,0,0)
-    rect(0,0,width,75*Spel.gridScale)
-    rect(0,height,width,-75*Spel.gridScale)
     translate(xOffset,yOffset)
     textAlign(CENTER,CENTER)
     textStyle(BOLD)
@@ -2402,7 +2420,19 @@ function menu() {
     textSize(125*Spel.gridScale)
     text("[ESCAPE PROTOCOL]",width/2,250*Spel.gridScale)
   pop()
+}
 
+function drawMenuBorders() {
+  let progress = Math.min((millis()-Spel.menuBorderTransitionStartedAt)/700, 1)
+  let borderProgress = 1-Math.pow(1-progress, 3)
+  let borderHeight = 75*Spel.gridScale
+  let panelHeight = borderHeight+Math.max(0,height/2-borderHeight)*(1-borderProgress)
+  push()
+    fill(0,0,0)
+    noStroke()
+    rect(0,0,width,panelHeight)
+    rect(0,height-panelHeight,width,panelHeight)
+  pop()
 }
 
 function drawAll() {
@@ -2532,6 +2562,7 @@ function drawAll() {
     dustParticle.teken()
   }
   Spel.plr.teken()
+  drawLevelMessage()
   fill(5,10,15)
   rect(Spel.gridSize*Spel.gridWith,0,Spel.gridSize*2,Spel.gridSize*Spel.gridHeight)
 
@@ -2541,8 +2572,39 @@ function drawAll() {
   pop()
 }
 
+function drawLevelMessage() {
+  if (Spel.level.currentLevel == 1 && Spel.MODE == 1) {
+    push()
+      textAlign(CENTER,CENTER)
+      textStyle(BOLD)
+      textSize(30*Spel.gridScale)
+      stroke(5,10,15)
+      strokeWeight(4*Spel.gridScale)
+      if (Spel.fuses.length == 0) {
+        fill(255,255,255)
+      } else {
+        stroke(5,10,15,0.5)
+        fill(255,255,255,0.5)
+      }
+      text("Connect the Wire to the Bomb",Spel.gridWith*Spel.gridSize/2,Spel.gridHeight*Spel.gridSize/2-Spel.gridSize*3+sin(frameCount))
+    pop()
+  }
+}
+
 function gameLoop() {
   Spel.keyCooldown -= 1/Spel.targetFrameRate
+  Spel.heldMoveCooldown -= 1/Spel.targetFrameRate
+  if (Spel.MODE == 2 && Spel.heldMoveCooldown <= 0 && !Spel.activeField &&
+      !Spel.plr.anchored && !Spel.plr.hidden) {
+    let direction =
+      keyIsDown(87) || keyIsDown(UP_ARROW) ? 'top' :
+      keyIsDown(65) || keyIsDown(LEFT_ARROW) ? 'left' :
+      keyIsDown(83) || keyIsDown(DOWN_ARROW) ? 'bottom' :
+      keyIsDown(68) || keyIsDown(RIGHT_ARROW) ? 'right' : null
+    if (direction) {
+      movePlayer(direction)
+    }
+  }
   if (Spel.shakeIntensity > 0) {
     Spel.shakeIntensity -= 0.175
   } else {
@@ -3229,6 +3291,9 @@ function undo() {
   Spel.plr.dustTargetX = undoFromX
   Spel.plr.dustTargetY = undoFromY
   Spel.plr.facing = previousState.playerFacing
+  if (Spel.gameStates.length == 1) {
+    Spel.plr.hasMovedOrWaited = false
+  }
   for (let door of Spel.doors) {
     door.updateState()
   }
@@ -3268,6 +3333,11 @@ function keyPressed(event) {
     return
   }
 
+  if (Spel.MODE == 2 && event.repeat &&
+      (['w', 'a', 's', 'd'].includes(key) || (keyCode >= 37 && keyCode <= 40))) {
+    return
+  }
+
   if (key == 'Enter' && Spel.bombConnected && Spel.MODE == 1) {
     SetMode(2)
   }
@@ -3297,22 +3367,32 @@ function keyPressed(event) {
       Spel.plr.interact()
     }
     if (key == 'w' || keyCode == '38') {
-      Spel.plr.facing = 'top'
-      Spel.plr.targetY += -Spel.gridSize
+      movePlayer('top')
     }
     if (key == 'a' || keyCode == '37') {
-      Spel.plr.facing = 'left'
-      Spel.plr.targetX += -Spel.gridSize
+      movePlayer('left')
     }
     if (key == 's' || keyCode == '40') {
-      Spel.plr.facing = 'bottom'
-      Spel.plr.targetY += Spel.gridSize
+      movePlayer('bottom')
     }
     if (key == 'd' || keyCode == '39') {
-      Spel.plr.facing = 'right'
-      Spel.plr.targetX += Spel.gridSize
+      movePlayer('right')
     }
 
+}
+
+function movePlayer(direction) {
+  Spel.heldMoveCooldown = Spel.keyRepeatInterval
+  Spel.plr.facing = direction
+  if (direction == 'top') {
+    Spel.plr.targetY -= Spel.gridSize
+  } else if (direction == 'left') {
+    Spel.plr.targetX -= Spel.gridSize
+  } else if (direction == 'bottom') {
+    Spel.plr.targetY += Spel.gridSize
+  } else if (direction == 'right') {
+    Spel.plr.targetX += Spel.gridSize
+  }
 }
 
 // ============================================================
@@ -3664,6 +3744,8 @@ function nextTooltip() {
 
 function drawEditorText() {
   const top = Spel.heightOffset + Spel.gridHeight*Spel.gridSize
+  const editorMessage = getEditorMessage()
+  const isEditorMessage = Boolean(Spel.editorMessage)
   let info = ""
 
   if (Spel.MODE == 4) {
@@ -3700,8 +3782,12 @@ function drawEditorText() {
       fill(100,150,255)
     }
     text(info,10,top+105)
-    fill(155,230,155)
-    text(getEditorMessage(),10,top+133)
+    if (isEditorMessage) {
+      fill(255,100,125)
+    } else {
+      fill(155,230,155)
+    }
+    text(editorMessage,10,top+133)
   pop()
 }
 
@@ -3734,8 +3820,8 @@ function setEditorTool(mode) {
 }
 
 function startPlaytest() {
-  if (Spel.fuseAttachments.length == 0 || Spel.bombs.length == 0) {
-    setEditorMessage("Place a FuseAttachment and a Bomb before playtesting.")
+  if (Spel.fuseAttachments.length == 0 || Spel.bombs.length == 0 || Spel.exits.length == 0) {
+    setEditorMessage("Place an Exit, FuseAttachment and Bomb before playtesting!")
     return
   }
 
@@ -3754,14 +3840,13 @@ function stopPlaytest(mode) {
 
 function cycleSelectedObject(step) {
   const index = Spel.objects.indexOf(Spel.selectedObject)
-  Spel.selectedObject = Spel.objects[(index + step + Spel.objects.length) % Spel.objects.length]
+  Spel.selectedObject = Spel.objects[(index+step+Spel.objects.length) % Spel.objects.length]
 }
 
 function newLevel() {
   if (millis() > Spel.confirmNewUntil) {
     Spel.confirmNewUntil = millis() + 3000
-    fill(255,255,0)
-    setEditorMessage("Click New again to clear the level.")
+    setEditorMessage("Click New again to clear the level!")
     return
   }
 
