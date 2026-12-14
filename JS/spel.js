@@ -1553,7 +1553,7 @@ class NextLevelButton extends TextButton {
 
   update() {
     this.clickable = Spel.levels[Spel.level.currentLevel+1]
-    this.hidden = !Spel.LEVELCOMPLETE || Spel.LEVELEDITOR
+    this.hidden = !Spel.LEVELCOMPLETE || Spel.LEVELEDITOR || !Spel.levels[Spel.level.currentLevel+1]
 
     super.update()
   }
@@ -2785,7 +2785,12 @@ function gameLoop() {
       fill(255,255,255)
       textSize(75*gridScale)
       textStyle(BOLD)
-      text("Level Complete!",width/2,height/2-90*gridScale+sin(frameCount)*5)
+      if (Spel.level.currentLevel == Spel.levels.length-1) {
+        fill(255,255,255)
+        text("Thanks For Playing!",width/2,height/2-Spel.gridSize/2+sin(frameCount)*5)
+      } else {
+        text("Level Complete!",width/2,height/2-90*gridScale+sin(frameCount)*5)
+      }
     pop()
   }
 
@@ -3704,8 +3709,8 @@ function setupEditor() {
   Spel.textButtons.push(
     new EditorButton(10,row1,100,30,"Build [V]",() => setEditorTool(3)),
     new EditorButton(118,row1,110,30,"Delete [B]",() => setEditorTool(4)),
-    new EditorButton(250,row1,30,30,"<",() => { cycleSelectedObject(-1); setEditorTool(3) },() => { return Spel.MODE == 3 }),
-    new EditorButton(440,row1,30,30,">",() => { cycleSelectedObject(1); setEditorTool(3) },() => { return Spel.MODE == 3 }),
+    new EditorButton(250,row1,30,30,"<",() => { cycleSelectedObject(-1) },() => { return Spel.MODE == 3 }),
+    new EditorButton(440,row1,30,30,">",() => { cycleSelectedObject(1) },() => { return Spel.MODE == 3 }),
     new EditorButton(width-340,row1,90,30,"New",newLevel),
     new EditorButton(width-242,row1,90,30,"Export",exportLevel),
     new EditorButton(width-144,row1,134,30,"Playtest [Q]",startPlaytest),
