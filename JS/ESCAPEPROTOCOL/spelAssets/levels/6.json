@@ -1,12 +1,12 @@
 [
   {
     "name": "The Final Stretch",
-    "limit": 62,
+    "limit": 61,
     "interval": 2
   },
   {
     "class": "Bomb",
-    "gridX": 14,
+    "gridX": 15,
     "gridY": 7
   },
   {
@@ -672,6 +672,56 @@
     "class": "Obstruction",
     "gridX": 27,
     "gridY": 8
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 10,
+    "gridY": 6
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 10,
+    "gridY": 7
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 11,
+    "gridY": 7
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 12,
+    "gridY": 7
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 13,
+    "gridY": 7
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 13,
+    "gridY": 6
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 2,
+    "gridY": 6
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 2,
+    "gridY": 8
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 6,
+    "gridY": 8
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 6,
+    "gridY": 6
   },
   {
     "class": "Sensor",
@@ -1543,11 +1593,6 @@
   {
     "class": "Tile",
     "gridX": 11,
-    "gridY": 6
-  },
-  {
-    "class": "Tile",
-    "gridX": 11,
     "gridY": 7
   },
   {
@@ -1609,11 +1654,6 @@
     "class": "Tile",
     "gridX": 12,
     "gridY": 5
-  },
-  {
-    "class": "Tile",
-    "gridX": 12,
-    "gridY": 6
   },
   {
     "class": "Tile",
