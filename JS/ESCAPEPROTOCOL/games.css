@@ -1,9 +1,10 @@
 canvas {
     image-rendering: pixelated;
+    display: block;
     position: relative;
     z-index: 1;
-    width: min(calc(100vw - 52px), calc(143.617vh - 74.68px));
-    height: auto;
+    height: 100%;
+    width: 100%;
 }
 
 body {
@@ -110,11 +111,12 @@ button:hover,button:focus, a.button:hover {
 
 #processing {
     text-align: center;
-    width: fit-content;
-    max-width: calc(100vw - 32px);
+    width: min(calc(100vw - 52px), calc(114.8936vh - 28.7234px));
     height: auto;
-    box-sizing: border-box;
+    aspect-ratio: 1080 / 752;
+    box-sizing: content-box;
     background: #100020;
+    border: 10px solid black;
     display: flex;
     align-items: center;
     justify-content: center;
