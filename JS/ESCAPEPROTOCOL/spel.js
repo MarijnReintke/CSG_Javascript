@@ -1,5 +1,11 @@
 const ESCAPEPROTOCOL_ASSET_BASE = new URL("spelAssets/", document.currentScript.src)
 
+// Set either path relative to spelAssets/ to use a custom background image.
+const backgroundImagePaths = {
+  menuAndEditor: null,
+  otherModes: null
+}
+
 function gameAssetPath(path) {
   return new URL(path, ESCAPEPROTOCOL_ASSET_BASE).href
 }
@@ -47,8 +53,19 @@ class Tile extends Block {
       }
     }
 
-    if (Spel.MODE == 1 && !(this.x == 0 || this.x == Spel.gridSize*(Spel.gridWith-1)
-        || this.y == 0 || this.y == Spel.gridSize*(Spel.gridHeight-1))) {
+    if (Spel.MODE == 1) {
+      const isDoorwayTile = objectOverlapsCell(Spel.entrance, this.x, this.y) ||
+        Spel.exits.some(exit => objectOverlapsCell(exit, this.x, this.y))
+
+      if (isDoorwayTile) {
+        for (let index = Spel.tileHighlights.length - 1; index >= 0; index--) {
+          if (Spel.tileHighlights[index].parent === this) {
+            Spel.tileHighlights.splice(index, 1)
+          }
+        }
+        return
+      }
+
       for (let tileHighlight of Spel.tileHighlights) {
         if (this.x == tileHighlight.x && this.y == tileHighlight.y) {
           tileHighlight.parent = this
@@ -101,6 +118,35 @@ class Obstruction extends Block {
       return
     }
 
+    const gridSize = Spel.gridSize
+    const neighboringCells = [
+      [this.x - gridSize, this.y],
+      [this.x + gridSize, this.y],
+      [this.x, this.y - gridSize],
+      [this.x, this.y + gridSize],
+      [this.x - gridSize, this.y - gridSize],
+      [this.x + gridSize, this.y - gridSize],
+      [this.x - gridSize, this.y + gridSize],
+      [this.x + gridSize, this.y + gridSize]
+    ]
+    const isSurrounded = neighboringCells.every(([x, y]) =>
+      Spel.obstructions.some(obstruction =>
+        obstruction !== this &&
+        !obstruction.hidden &&
+        obstruction.x === x &&
+        obstruction.y === y
+      )
+    )
+
+    if (isSurrounded) {
+      push()
+      noStroke()
+      fill(28, 23, 30)
+      rect(this.x, this.y, gridSize, gridSize)
+      pop()
+      return
+    }
+
     image(Spel.obstructionSprites[this.spriteIndex],this.x,this.y,Spel.gridSize,Spel.gridSize)
     
   }
@@ -126,6 +172,10 @@ class Fuse extends Block {
   }
 
   validPosition() {
+    if (!hasFloorUnder(this)) {
+      return false
+    }
+
     const collidableObjects = [Spel.fuses,Spel.fuseAttachments,Spel.obstructions,Spel.doors,Spel.buttons,Spel.exits,[Spel.entrance],Spel.switches,Spel.laserCannons]
 
     for (let array of collidableObjects) {
@@ -707,7 +757,11 @@ class Laser {
 
   teken() {
     let shape = floor(frameCount/4) % this.totalFrames
-    if (this.isLast() && (Spel.exits.length == 0 || !objectOverlapsCell(Spel.exits[0],this.x,this.y))) {
+    const nextX = this.x + (this.orientation == "right" ? Spel.gridSize : this.orientation == "left" ? -Spel.gridSize : 0)
+    const nextY = this.y + (this.orientation == "bottom" ? Spel.gridSize : this.orientation == "top" ? -Spel.gridSize : 0)
+    const goesOutOfBounds = outOfBounds(nextX,nextY)
+    if (this.isLast() && !goesOutOfBounds &&
+        (Spel.exits.length == 0 || !objectOverlapsCell(Spel.exits[0],this.x,this.y))) {
       shape += "-end"
     } else {
       shape += "-body"
@@ -724,6 +778,13 @@ class Laser {
         rotate(90)
       } else if (this.orientation == "left") {
         rotate(180)
+      }
+      const playerHit = Spel.MODE == 2 && Spel.plr && !Spel.plr.hidden &&
+        objectOverlapsCell(Spel.plr, this.x, this.y)
+      if (playerHit) {
+        drawingContext.beginPath()
+        drawingContext.rect(-Spel.gridSize/2,-Spel.gridSize/2,Spel.gridSize/2,Spel.gridSize)
+        drawingContext.clip()
       }
       image(Spel.laserBeamSprites[shape],0,0,Spel.gridSize,Spel.gridSize)
     pop()
@@ -822,6 +883,11 @@ class LaserCannon extends Block {
         }
       } 
       Spel.lasers.push(laser)
+      const hitsPlayer = Spel.MODE == 2 && Spel.plr && !Spel.plr.hidden &&
+        !Spel.LEVELCOMPLETE && objectOverlapsCell(Spel.plr, laser.x, laser.y)
+      if (hitsPlayer) {
+        break
+      }
       x += xStep
       y += yStep
       laser = new Laser(x,y,this,this.orientation)
@@ -920,6 +986,8 @@ class Plr {
     this.hasMovedOrWaited = false
     this.facing = 'right'
     this.winAnimationTick = 0
+    this.falling = false
+    this.fallStartedAt = null
   }
 
   spawn() {
@@ -927,6 +995,8 @@ class Plr {
     this.hidden = false
     this.facing = 'right'
     this.winAnimationTick = 0
+    this.falling = false
+    this.fallStartedAt = null
     this.targetX = this.spawnX
     this.targetY = this.spawnY
     this.previousX = this.targetX
@@ -952,10 +1022,17 @@ class Plr {
       shape = shape + "-" + this.facing
     }
 
+    const fallProgress = this.falling
+      ? constrain((frameCount - this.fallStartedAt) / (Spel.targetFrameRate * 0.8), 0, 1)
+      : 0
+    const fallScale = 1 - fallProgress
     push()
       imageMode(CENTER)
-      translate(this.x + this.width/2,this.y + this.height/2)
-      image(Spel.playerSprites[shape],0,0,Spel.gridSize*1.5,Spel.gridSize*1.5)
+      translate(this.x + this.width/2,this.y + this.height/2 - Spel.gridSize/4)
+      if (this.falling) {
+        tint(255, 1 - fallProgress)
+      }
+      image(Spel.playerSprites[shape],0,0,Spel.gridSize*1.5*fallScale,Spel.gridSize*1.5*fallScale)
     pop()
 
     if (this.canInteract()) {
@@ -1082,9 +1159,9 @@ class Plr {
         frameCount % 4 == 0) {
       Spel.dustParticles.push(new DustParticle(
         this.x+this.width/2,
-        this.y+this.height/2+Spel.gridSize*0.5,
+        this.y+this.height/2+Spel.gridSize*0.5-Spel.gridSize/4,
         this.dustTargetX+Spel.gridSize/2,
-        this.dustTargetY+Spel.gridSize/2
+        this.dustTargetY+Spel.gridSize/2-Spel.gridSize/4
       ))
     }
   }
@@ -1130,7 +1207,7 @@ class Plr {
     const Hazard =
       Spel.elecOrbs.some(orb => orb.targetX == this.targetX && orb.targetY == this.targetY) ||
       Spel.elecs.some(elec => elec.x == this.targetX && elec.y == this.targetY) ||
-      Spel.lasers.some(laser => laser.x == this.targetX && laser.y == this.targetY)
+      Spel.lasers.some(laser => objectOverlapsCell(laser, this.targetX, this.targetY))
     if (Hazard) {
       Spel.GAMEOVER = true
       playSoundEffect("zap")
@@ -1146,6 +1223,18 @@ class Plr {
           return
         }
       }
+    }
+
+    const hasFloor = Spel.tiles.some(tile =>
+      !tile.hidden && tile.x === this.targetX && tile.y === this.targetY
+    ) || [...Spel.fuses, ...Spel.fuseAttachments].some(wire =>
+      !wire.hidden && objectOverlapsCell(wire, this.targetX, this.targetY)
+    )
+    if (!hasFloor) {
+      Spel.GAMEOVER = true
+      this.falling = true
+      this.fallStartedAt = frameCount
+      playSoundEffect("hurt")
     }
 
   }
@@ -1382,6 +1471,7 @@ class ElecOrb {
         } else {
           Spel.gameState.activeIds.splice(Spel.gameState.activeIds.indexOf(obj.id),1)
         }
+        playSoundEffect("click")
       }
     }
   }
@@ -1919,6 +2009,10 @@ class Spel {
   static wireSprites = null
   static arrowPNG = null
   static grayscaleArrowPNG = null
+  static backgroundImages = {
+    menuAndEditor: null,
+    otherModes: null
+  }
   static canvas = null
   static widthOffset = 0
   static heightOffset = 0
@@ -1930,6 +2024,7 @@ class Spel {
   static menuButton = null
   static backButton = null
   static questionMarkButton = null
+  static importFileInput = null
   static fps = 0
   static fuse = null
   static selectedDeleteObject = null
@@ -1948,17 +2043,18 @@ class Spel {
   static tooltipIndex = 0
   static tooltipShownAt = 0
   static editorTooltips = [
-    "TIP: Drag a .json file onto the game to load a level.",
+    "TIP: You can drag a .json file onto the game to load a level.",
     "TIP: Press [TAB] to cycle between these faster!",
     "TIP: Hold [SPACE] to show only the layer you're working on!",
     "TIP: Dont be afraid to close the editor at any time, your progress will be saved!",
-    "TIP: Liking the game so far? Great! That means a good grade for me! :)",
+    "TIP: Liking the game so far? Consider sharing with friends!",
     "TIP: When drawing the wire, try testing out the pathfinding by clicking an empty cell and seeing if the wire can reach it!",
     "FUN FACT: This was originally gonna be a 2D platformer, but I found another game and got inspired to make this instead.",
     "TIP: Try changing the Name, Wire limit and Interval of the level!",
     "FUN FACT: This editor was only going to be for me to make levels for the game, but I thought why not make it a feature!?",
     "TIP: You can hold down the movement keys!",
     "IMPORTANT: Blowing up the room is required!",
+    "???: You can click the [QUESTION MARK] in Level Select to end the cycle.",
   ]
   static previewLayer = 1
   static confirmNewUntil = 0
@@ -2227,6 +2323,12 @@ function preload() {
   }
 
   Spel.arrowPNG = loadImage(gameAssetPath('arrow.png'))
+  if (backgroundImagePaths.menuAndEditor) {
+    Spel.backgroundImages.menuAndEditor = loadImage(gameAssetPath(backgroundImagePaths.menuAndEditor))
+  }
+  if (backgroundImagePaths.otherModes) {
+    Spel.backgroundImages.otherModes = loadImage(gameAssetPath(backgroundImagePaths.otherModes))
+  }
 }
 
 function setup() {
@@ -2289,6 +2391,7 @@ function setup() {
 
 function draw() {
   Spel.fps = round(frameRate())
+  drawBackground()
 
   if (!Spel.hasContinued) {
     pressAnyKeyToContinue()
@@ -2452,8 +2555,24 @@ function stopSoundEffects() {
   }
 }
 
+function drawBackground() {
+  const isMenuOrEditor = Spel.hasContinued &&
+    (Spel.MODE == 0 || Spel.MODE == 3 || Spel.MODE == 4)
+  const backgroundImage = isMenuOrEditor
+    ? Spel.backgroundImages.menuAndEditor
+    : Spel.backgroundImages.otherModes
+
+  if (backgroundImage) {
+    push()
+      imageMode(CORNER)
+      image(backgroundImage, 0, 0, width, height)
+    pop()
+  } else {
+    background(0)
+  }
+}
+
 function pressAnyKeyToContinue() {
-  background(0,0,0)
   push()
     textAlign(CENTER,CENTER)
     textStyle(BOLD)
@@ -2466,12 +2585,9 @@ function pressAnyKeyToContinue() {
 }
 
 function levelSelect() {
-  background(57, 52, 72)
 }
 
 function menu() {
-  background(57, 52, 72)
-
   for (var a=0;a<3;a++) {
     let smokeParticle = new SmokeParticle(random(0,width),height-75*Spel.gridScale)
     Spel.smokeParticles.push(smokeParticle)
@@ -2514,14 +2630,19 @@ function drawMenuBorders() {
   pop()
 }
 
+function clipToGrid() {
+  const context = drawingContext
+  context.beginPath()
+  context.rect(0, 0, Spel.gridWith * Spel.gridSize, Spel.gridHeight * Spel.gridSize)
+  context.clip()
+}
+
 function drawAll() {
-  push()
   let xOffset = floor(random(-Spel.shakeIntensity,Spel.shakeIntensity+1))*Spel.gridScale
   let yOffset = floor(random(-Spel.shakeIntensity,Spel.shakeIntensity+1))*Spel.gridScale
+  push()
+  clipToGrid()
   translate(xOffset,yOffset)
-
-  fill(28,23,30)
-  rect(0,0,Spel.gridWith*Spel.gridSize,Spel.gridHeight*Spel.gridSize)
 
   const allObjectArrays = [Spel.fuses, ...Spel.objectArrays, Spel.elecOrbs, [Spel.entrance], Spel.lasers];
   for (const objectArray of allObjectArrays) {
@@ -2547,6 +2668,9 @@ function drawAll() {
   Spel.lasers.splice(0,Spel.lasers.length)
   for (let obj of Spel.laserCannons) {
     obj.updateBeam()
+  }
+  if (Spel.MODE == 2) {
+    Spel.plr.hazardCheck()
   }
 
   const showSingleLayer = (Spel.MODE == 4 || Spel.MODE == 3) && keyIsDown(32) && !Spel.activeField
@@ -2616,38 +2740,46 @@ function drawAll() {
     }
   }
 
-  if (Spel.MODE == 1 && Spel.fuses.length == 0 && Spel.fuseAttachments.length > 0) {
-    let yOffset = sin(frameCount*2)*5
-    push()
-      imageMode(CENTER)
-      translate(Spel.fuseAttachments[0].x+Spel.gridSize/2,Spel.fuseAttachments[0].y+yOffset-Spel.gridSize)
-      rotate(-90)
-      image(Spel.arrowPNG,0,0,Spel.gridSize,Spel.gridSize)
-    pop()
-  }
+  pop()
+  push()
+    translate(xOffset,yOffset)
+    if (Spel.MODE == 1 && Spel.fuses.length == 0 && Spel.fuseAttachments.length > 0) {
+      let yOffset = sin(frameCount*2)*5
+      push()
+        imageMode(CENTER)
+        translate(Spel.fuseAttachments[0].x+Spel.gridSize/2,Spel.fuseAttachments[0].y+yOffset-Spel.gridSize)
+        rotate(-90)
+        image(Spel.arrowPNG,0,0,Spel.gridSize,Spel.gridSize)
+      pop()
+    }
 
-  if (Spel.MODE == 1 && Spel.bombs.length > 0 && !Spel.bombConnected) {
-    let yOffset = sin(frameCount*2)*5
-    push()
-      imageMode(CENTER)
-      tint(255,Spel.fuses.length == 0 && Spel.fuseAttachments.length > 0 ? 1 : 0.5)
-      translate(Spel.bombs[0].x+Spel.gridSize/2,Spel.bombs[0].y+yOffset-Spel.gridSize)
-      rotate(-90)
-      image(Spel.grayscaleArrowPNG,0,0,Spel.gridSize,Spel.gridSize)
-    pop()
-  }
+    if (Spel.MODE == 1 && Spel.bombs.length > 0 && !Spel.bombConnected) {
+      let yOffset = sin(frameCount*2)*5
+      push()
+        imageMode(CENTER)
+        tint(255,Spel.fuses.length == 0 && Spel.fuseAttachments.length > 0 ? 1 : 0.5)
+        translate(Spel.bombs[0].x+Spel.gridSize/2,Spel.bombs[0].y+yOffset-Spel.gridSize)
+        rotate(-90)
+        image(Spel.grayscaleArrowPNG,0,0,Spel.gridSize,Spel.gridSize)
+      pop()
+    }
+  pop()
 
+  push()
+  clipToGrid()
+  translate(xOffset,yOffset)
   for (let dustParticle of Spel.dustParticles) {
     dustParticle.teken()
   }
   Spel.plr.teken()
   drawLevelMessage()
-  fill(5,10,15)
-  rect(Spel.gridSize*Spel.gridWith,0,Spel.gridSize*2,Spel.gridSize*Spel.gridHeight)
+  pop()
 
-  for (let smokeParticle of Spel.smokeParticles) {
-    smokeParticle.teken()
-  }
+  push()
+    translate(xOffset,yOffset)
+    for (let smokeParticle of Spel.smokeParticles) {
+      smokeParticle.teken()
+    }
   pop()
 }
 
@@ -2689,8 +2821,6 @@ function gameLoop() {
   } else {
     Spel.shakeIntensity = 0
   }
-
-  background(5,10,15)
 
   push()
     translate(Spel.widthOffset,Spel.heightOffset)
@@ -2931,6 +3061,9 @@ function buildLoop() {
 
   const hasSinglePlacementLimit = Spel.selectedObject == Bomb || Spel.selectedObject == FuseAttachment || Spel.selectedObject == Exit
   if (!validPosition(Spel.currentObject)) {
+    if (mouseIsPressed === true && mouseButton === LEFT && !hasFloorUnder(Spel.currentObject)) {
+      showPlacementHint("Place blocks only on floor tiles.")
+    }
     return drawAll()
   }
 
@@ -3003,6 +3136,24 @@ function deleteLoop() {
     for (let a=0; a < objectArray.length; a++) {
       const object = objectArray[a]
       if (object.layer == Spel.currentLayer && objectOverlapsCell(object,cellX,cellY)) {
+        if (isEntranceFloorTile(object)) {
+          return
+        }
+        if (object instanceof Tile) {
+          for (const objects of Spel.objectArrays) {
+            for (let index = objects.length - 1; index >= 0; index--) {
+              const aboveTile = objects[index]
+              if (aboveTile.layer > object.layer && objectOverlapsCell(aboveTile, object.x, object.y)) {
+                objects.splice(index, 1)
+              }
+            }
+          }
+          for (let index = Spel.tileHighlights.length - 1; index >= 0; index--) {
+            if (Spel.tileHighlights[index].parent === object) {
+              Spel.tileHighlights.splice(index, 1)
+            }
+          }
+        }
         objectArray.splice(a, 1)
         return
       }
@@ -3038,6 +3189,10 @@ function objectOverlapsCell(obj, cellX, cellY) {
   return false;
 }
 
+function isEntranceFloorTile(object) {
+  return object instanceof Tile && objectOverlapsCell(Spel.entrance, object.x, object.y)
+}
+
 function drawHoveredObjectHighlight() {
   Spel.selectedDeleteObject = null
 
@@ -3051,7 +3206,9 @@ function drawHoveredObjectHighlight() {
 
     for (const objectArray of Spel.objectArrays) {
       for (const object of objectArray) {
-        if (object.layer == Spel.currentLayer && objectOverlapsCell(object,cellX,cellY)) {
+        if (object.layer == Spel.currentLayer &&
+            objectOverlapsCell(object,cellX,cellY) &&
+            !isEntranceFloorTile(object)) {
           Spel.selectedDeleteObject = object
           push()
           noFill()
@@ -3122,6 +3279,10 @@ function validPosition(obj,objArrays,collisionChecks) {
     }
   }
 
+  if (!hasFloorUnder(obj)) {
+    return false
+  }
+
   let allObjectArrays = [...Spel.objectArrays, [Spel.entrance]]
   if (objArrays) {
     allObjectArrays = objArrays
@@ -3148,6 +3309,26 @@ function validPosition(obj,objArrays,collisionChecks) {
   }
 
   return true;
+}
+
+function hasFloorUnder(obj) {
+  if (!(obj instanceof Block) || obj instanceof Tile) {
+    return true
+  }
+
+  for (let row = 0; row < obj.height / Spel.gridSize; row++) {
+    for (let column = 0; column < obj.width / Spel.gridSize; column++) {
+      const cellX = obj.x + column * Spel.gridSize
+      const cellY = obj.y + row * Spel.gridSize
+      if (!Spel.tiles.some(tile =>
+        !tile.hidden && tile.x === cellX && tile.y === cellY
+      )) {
+        return false
+      }
+    }
+  }
+
+  return true
 }
 
 function saveGameState() {
@@ -3322,6 +3503,8 @@ function undo() {
   Spel.smokeParticles.splice(0,Spel.smokeParticles.length)
   Spel.plr.hidden = false
   Spel.plr.winAnimationTick = 0
+  Spel.plr.falling = false
+  Spel.plr.fallStartedAt = null
   Spel.gameStates.pop()
   const previousState = Spel.gameStates[Spel.gameStates.length-1]
   const interactionStateChanged = Spel.buttons.some((button, index) =>
@@ -3712,12 +3895,17 @@ function setupEditor() {
   const row1 = top + 10
   const row2 = top + 50
 
+  Spel.importFileInput = createFileInput(importLevel)
+  Spel.importFileInput.elt.accept = ".json,application/json"
+  Spel.importFileInput.hide()
+
   Spel.textButtons.push(
     new EditorButton(10,row1,100,30,"Build [V]",() => setEditorTool(3)),
     new EditorButton(118,row1,110,30,"Delete [B]",() => setEditorTool(4)),
     new EditorButton(250,row1,30,30,"<",() => { cycleSelectedObject(-1) },() => { return Spel.MODE == 3 }),
     new EditorButton(440,row1,30,30,">",() => { cycleSelectedObject(1) },() => { return Spel.MODE == 3 }),
-    new EditorButton(width-340,row1,90,30,"New",newLevel),
+    new EditorButton(width-438,row1,90,30,"New",newLevel),
+    new EditorButton(width-340,row1,90,30,"Import",openLevelImportDialog),
     new EditorButton(width-242,row1,90,30,"Export",exportLevel),
     new EditorButton(width-144,row1,134,30,"Playtest [Q]",startPlaytest),
 
@@ -3748,6 +3936,15 @@ function setupEditor() {
   Spel.canvas.drop(importLevel)
 }
 
+function openLevelImportDialog() {
+  if (!Spel.importFileInput) {
+    throw new Error("Level import file input has not been initialized.")
+  }
+
+  Spel.importFileInput.elt.value = ""
+  Spel.importFileInput.elt.click()
+}
+
 function editorLoop() {
   if (mouseIsPressed && Spel.activeField) {
     Spel.activeField.hoverCheck()
@@ -3755,12 +3952,6 @@ function editorLoop() {
       Spel.activeField.finish()
     }
   }
-
-  background(5,10,15)
-  push()
-    fill(28,23,30)
-    rect(Spel.widthOffset,Spel.heightOffset,Spel.gridWith*Spel.gridSize,Spel.gridHeight*Spel.gridSize)
-  pop()
 
   push()
     translate(Spel.widthOffset,Spel.heightOffset)
@@ -3823,7 +4014,7 @@ function drawPlacementHint() {
     const x = constrain(mouseX,boxWidth/2+4,width-boxWidth/2-4)
     const y = max(boxHeight/2+4,mouseY-boxHeight)
     noStroke()
-    fill(5,10,15,230)
+    fill(0,0,0,200)
     rect(x-boxWidth/2,y-boxHeight/2,boxWidth,boxHeight,4)
     fill(255)
     text(Spel.placementHint,x,y)

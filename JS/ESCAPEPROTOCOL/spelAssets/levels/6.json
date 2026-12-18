@@ -1,13 +1,13 @@
 [
   {
     "name": "The Final Stretch",
-    "limit": 61,
+    "limit": 57,
     "interval": 2
   },
   {
     "class": "Bomb",
-    "gridX": 15,
-    "gridY": 7
+    "gridX": 17,
+    "gridY": 9
   },
   {
     "class": "Door",
@@ -66,7 +66,7 @@
     "class": "FuseAttachment",
     "gridX": 9,
     "gridY": 6,
-    "orientation": "bottom"
+    "orientation": "left"
   },
   {
     "class": "LaserCannon",
@@ -86,14 +86,6 @@
   },
   {
     "class": "LaserCannon",
-    "gridX": 19,
-    "gridY": 11,
-    "orientation": "top",
-    "id": 6,
-    "normallyActive": true
-  },
-  {
-    "class": "LaserCannon",
     "gridX": 26,
     "gridY": 9,
     "orientation": "left",
@@ -103,7 +95,15 @@
   {
     "class": "LaserCannon",
     "gridX": 19,
-    "gridY": 13,
+    "gridY": 10,
+    "orientation": "bottom",
+    "id": 6,
+    "normallyActive": true
+  },
+  {
+    "class": "LaserCannon",
+    "gridX": 19,
+    "gridY": 14,
     "orientation": "top",
     "id": 6,
     "normallyActive": true
@@ -120,41 +120,6 @@
   },
   {
     "class": "Obstruction",
-    "gridX": 1,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 2,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 3,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 4,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 5,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 6,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 7,
-    "gridY": 0
-  },
-  {
-    "class": "Obstruction",
     "gridX": 19,
     "gridY": 0
   },
@@ -450,16 +415,6 @@
   },
   {
     "class": "Obstruction",
-    "gridX": 8,
-    "gridY": 5
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 8,
-    "gridY": 4
-  },
-  {
-    "class": "Obstruction",
     "gridX": 26,
     "gridY": 4
   },
@@ -481,16 +436,6 @@
   {
     "class": "Obstruction",
     "gridX": 9,
-    "gridY": 5
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 10,
-    "gridY": 5
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 11,
     "gridY": 5
   },
   {
@@ -545,11 +490,6 @@
   },
   {
     "class": "Obstruction",
-    "gridX": 19,
-    "gridY": 14
-  },
-  {
-    "class": "Obstruction",
     "gridX": 7,
     "gridY": 3
   },
@@ -566,21 +506,6 @@
   {
     "class": "Obstruction",
     "gridX": 8,
-    "gridY": 3
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 1,
-    "gridY": 1
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 1,
-    "gridY": 2
-  },
-  {
-    "class": "Obstruction",
-    "gridX": 1,
     "gridY": 3
   },
   {
@@ -721,18 +646,118 @@
   {
     "class": "Obstruction",
     "gridX": 6,
+    "gridY": 6
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 9,
+    "gridY": 3
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 9,
+    "gridY": 4
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 0,
+    "gridY": 2
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 2,
+    "gridY": 4
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 2,
+    "gridY": 3
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 1,
+    "gridY": 1
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 0,
+    "gridY": 1
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 3,
+    "gridY": 1
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 4,
+    "gridY": 1
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 5,
+    "gridY": 1
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 6,
+    "gridY": 1
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 1,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 2,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 3,
+    "gridY": 0
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 7,
+    "gridY": 6
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 7,
+    "gridY": 5
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 10,
+    "gridY": 5
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 11,
+    "gridY": 5
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 11,
+    "gridY": 6
+  },
+  {
+    "class": "Obstruction",
+    "gridX": 12,
     "gridY": 6
   },
   {
     "class": "Sensor",
-    "gridX": 7,
+    "gridX": 8,
     "gridY": 5,
     "id": 1
   },
   {
     "class": "Sensor",
     "gridX": 1,
-    "gridY": 4,
+    "gridY": 2,
     "id": 0
   },
   {
@@ -740,12 +765,6 @@
     "gridX": 4,
     "gridY": 14,
     "id": 0
-  },
-  {
-    "class": "Switch",
-    "gridX": 4,
-    "gridY": 2,
-    "id": 1
   },
   {
     "class": "Switch",
@@ -766,6 +785,12 @@
     "id": 4
   },
   {
+    "class": "Switch",
+    "gridX": 4,
+    "gridY": 3,
+    "id": 1
+  },
+  {
     "class": "Tile",
     "gridX": 0,
     "gridY": 3
@@ -829,11 +854,6 @@
     "class": "Tile",
     "gridX": 0,
     "gridY": 15
-  },
-  {
-    "class": "Tile",
-    "gridX": 1,
-    "gridY": 0
   },
   {
     "class": "Tile",
@@ -913,11 +933,6 @@
   {
     "class": "Tile",
     "gridX": 2,
-    "gridY": 0
-  },
-  {
-    "class": "Tile",
-    "gridX": 2,
     "gridY": 1
   },
   {
@@ -989,11 +1004,6 @@
     "class": "Tile",
     "gridX": 2,
     "gridY": 15
-  },
-  {
-    "class": "Tile",
-    "gridX": 3,
-    "gridY": 0
   },
   {
     "class": "Tile",
@@ -1073,11 +1083,6 @@
   {
     "class": "Tile",
     "gridX": 4,
-    "gridY": 0
-  },
-  {
-    "class": "Tile",
-    "gridX": 4,
     "gridY": 1
   },
   {
@@ -1149,11 +1154,6 @@
     "class": "Tile",
     "gridX": 4,
     "gridY": 15
-  },
-  {
-    "class": "Tile",
-    "gridX": 5,
-    "gridY": 0
   },
   {
     "class": "Tile",
@@ -1233,11 +1233,6 @@
   {
     "class": "Tile",
     "gridX": 6,
-    "gridY": 0
-  },
-  {
-    "class": "Tile",
-    "gridX": 6,
     "gridY": 1
   },
   {
@@ -1309,11 +1304,6 @@
     "class": "Tile",
     "gridX": 6,
     "gridY": 15
-  },
-  {
-    "class": "Tile",
-    "gridX": 7,
-    "gridY": 0
   },
   {
     "class": "Tile",
@@ -1509,11 +1499,6 @@
     "class": "Tile",
     "gridX": 9,
     "gridY": 15
-  },
-  {
-    "class": "Tile",
-    "gridX": 10,
-    "gridY": 5
   },
   {
     "class": "Tile",
@@ -1584,11 +1569,6 @@
     "class": "Tile",
     "gridX": 11,
     "gridY": 4
-  },
-  {
-    "class": "Tile",
-    "gridX": 11,
-    "gridY": 5
   },
   {
     "class": "Tile",

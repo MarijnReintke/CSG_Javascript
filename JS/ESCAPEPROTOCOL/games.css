@@ -3,14 +3,20 @@ canvas {
     display: block;
     position: relative;
     z-index: 1;
-    height: 100%;
+    height: auto;
     width: 100%;
+    aspect-ratio: 1080 / 752;
+    min-height: 0;
+    min-width: 0;
 }
 
 body {
     font-family: sans-serif;
-    background: #200040;
+    background:
+        radial-gradient(ellipse at 50% 45%, rgba(91, 39, 130, 0.34), transparent 55%),
+        linear-gradient(135deg, #100b1f 0%, #201033 52%, #09060f 100%);
     min-height: 100vh;
+    height: 100vh;
     margin: 0;
     display: flex;
     align-items: center;
@@ -31,14 +37,45 @@ h1, h2, h3, h4, h5, h6, p {
 }
 
 h1 {
-    font-size: 120px;
+    font-size: 48px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
     text-align: center;
     z-index: 0;
-    color: #302060
+    color: #f4edff;
+    text-shadow: 0 0 24px rgba(189, 133, 255, 0.65);
+    white-space: nowrap;
+}
+
+h1::before {
+    content: "";
+    position: absolute;
+    top: -82px;
+    left: 50%;
+    width: 48px;
+    height: 48px;
+    box-sizing: border-box;
+    margin-left: -24px;
+    border: 3px solid rgba(244, 237, 255, 0.2);
+    border-top-color: #f2bf57;
+    border-radius: 50%;
+    animation: processing-loader-spin 0.9s linear infinite;
+}
+
+@keyframes processing-loader-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    h1::before {
+        animation: none;
+    }
 }
 
 a,a:hover, a:focus, a:active, a:visited {
@@ -99,8 +136,7 @@ button:hover,button:focus, a.button:hover {
 
 .container {
     margin: auto;
-    width: fit-content;
-    max-width: calc(100vw - 32px);
+    width: 1100px;
     background: transparent
 }
 
@@ -110,14 +146,20 @@ button:hover,button:focus, a.button:hover {
 }
 
 #processing {
+    position: relative;
     text-align: center;
-    width: min(calc(100vw - 52px), calc(114.8936vh - 28.7234px));
-    height: auto;
+    width: 1080px;
+    height: 752px;
     aspect-ratio: 1080 / 752;
     box-sizing: content-box;
-    background: #100020;
-    border: 10px solid black;
+    background:
+        radial-gradient(circle at 50% 42%, rgba(52, 43, 74, 0.42), transparent 48%),
+        linear-gradient(145deg, #0d0b14 0%, #050509 100%);
+    border: 10px solid #090910;
     display: flex;
     align-items: center;
     justify-content: center;
+    box-shadow: 0 0 0 1px rgba(197, 139, 255, 0.2),
+        0 24px 80px rgba(0, 0, 0, 0.65),
+        0 0 60px rgba(93, 39, 143, 0.2);
 }
