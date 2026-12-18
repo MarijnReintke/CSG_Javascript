@@ -926,39 +926,45 @@ function drawAll() {
         image(Spel.sensorIndicatorSprites[sensor.id],sensor.x,sensor.y,Spel.gridSize,Spel.gridSize)
       }
     }
-    for (let switchObj of Spel.switches) {
-      push()
-        imageMode(CENTER)
-        image(Spel.indicatorSprites[switchObj.id],switchObj.x+Spel.gridSize/2,switchObj.y-Spel.gridSize/2,Spel.gridSize,Spel.gridSize)
-      pop()
-    }
-    for (let door of Spel.doors) {
-      let indicatorX = door.x + door.width / 2
-      let indicatorY = door.y + door.height / 2
-      let indicatorRotation = 0
-      if (door.orientation == 'left') {
-        indicatorY -= Spel.gridSize * 2
-      } else if (door.orientation == 'top') {
-        indicatorX += Spel.gridSize * 2
-        indicatorRotation = 90
-      } else if (door.orientation == 'right') {
-        indicatorY += Spel.gridSize * 2
-        indicatorRotation = 180
-      } else if (door.orientation == 'bottom') {
-        indicatorX -= Spel.gridSize * 2
-        indicatorRotation = 270
-      }
-
-      push()
-        imageMode(CENTER)
-        translate(indicatorX,indicatorY)
-        rotate(indicatorRotation)
-        image(Spel.indicatorSprites[door.id],0,0,Spel.gridSize,Spel.gridSize)
-      pop()
-    }
   }
-
   pop()
+
+  push()
+    translate(xOffset,yOffset)
+    if (!showSingleLayer || visibleLayer == 1) {
+      for (let switchObj of Spel.switches) {
+        push()
+          imageMode(CENTER)
+          image(Spel.indicatorSprites[switchObj.id],switchObj.x+Spel.gridSize/2,switchObj.y-Spel.gridSize/2,Spel.gridSize,Spel.gridSize)
+        pop()
+      }
+      for (let door of Spel.doors) {
+        let indicatorX = door.x + door.width / 2
+        let indicatorY = door.y + door.height / 2
+        let indicatorRotation = 0
+        if (door.orientation == 'left') {
+          indicatorY -= Spel.gridSize * 2
+        } else if (door.orientation == 'top') {
+          indicatorX += Spel.gridSize * 2
+          indicatorRotation = 90
+        } else if (door.orientation == 'right') {
+          indicatorY += Spel.gridSize * 2
+          indicatorRotation = 180
+        } else if (door.orientation == 'bottom') {
+          indicatorX -= Spel.gridSize * 2
+          indicatorRotation = 270
+        }
+
+        push()
+          imageMode(CENTER)
+          translate(indicatorX,indicatorY)
+          rotate(indicatorRotation)
+          image(Spel.indicatorSprites[door.id],0,0,Spel.gridSize,Spel.gridSize)
+        pop()
+      }
+    }
+  pop()
+
   push()
     translate(xOffset,yOffset)
     if (Spel.MODE == 1 && Spel.wires.length == 0 && Spel.wireStarts.length > 0) {
@@ -1279,7 +1285,8 @@ function buildLoop() {
 
   const hasSinglePlacementLimit = Spel.selectedObject == Bomb || Spel.selectedObject == WireStart || Spel.selectedObject == Exit
   if (!validPosition(Spel.currentObject)) {
-    if (mouseIsPressed === true && mouseButton === LEFT && !hasFloorUnder(Spel.currentObject)) {
+    if (mouseIsPressed === true && mouseButton === LEFT &&
+        !objectOutOfBounds(Spel.currentObject) && !hasFloorUnder(Spel.currentObject)) {
       showPlacementHint("Place blocks only on floor tiles.")
     }
     return drawAll()
@@ -1486,15 +1493,8 @@ function outOfBounds(x,y) {
 
 function validPosition(obj,objArrays,collisionChecks) {
 
-  for (let a = 0; a < obj.height / Spel.gridSize; a++) {
-    const objY = obj.y + a * Spel.gridSize;
-    for (let b = 0; b < obj.width / Spel.gridSize; b++) {
-      const objX = obj.x + b * Spel.gridSize;
-
-      if (outOfBounds(objX,objY)) {
-        return false
-      }
-    }
+  if (objectOutOfBounds(obj)) {
+    return false
   }
 
   if (!hasFloorUnder(obj)) {
@@ -1527,6 +1527,21 @@ function validPosition(obj,objArrays,collisionChecks) {
   }
 
   return true;
+}
+
+function objectOutOfBounds(obj) {
+  for (let a = 0; a < obj.height / Spel.gridSize; a++) {
+    const objY = obj.y + a * Spel.gridSize;
+    for (let b = 0; b < obj.width / Spel.gridSize; b++) {
+      const objX = obj.x + b * Spel.gridSize;
+
+      if (outOfBounds(objX,objY)) {
+        return true
+      }
+    }
+  }
+
+  return false
 }
 
 function hasFloorUnder(obj) {
