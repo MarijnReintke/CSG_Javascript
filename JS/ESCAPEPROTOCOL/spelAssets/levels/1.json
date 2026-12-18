@@ -15,7 +15,7 @@
     "gridY": 6
   },
   {
-    "class": "FuseAttachment",
+    "class": "WireStart",
     "gridX": 9,
     "gridY": 3,
     "orientation": "bottom"
